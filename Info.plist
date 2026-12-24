@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.semrec</string>
+<key>CFBundleName</key><string>semrec</string>
+<key>NSMicrophoneUsageDescription</key><string>면접·면담을 녹음할 때 내 목소리도 함께 받아쓰기 위해 필요합니다 (켰을 때만 사용).</string>
+<key>NSAudioCaptureUsageDescription</key><string>세미나 소리를 녹음합니다.</string>
+</dict></plist>
