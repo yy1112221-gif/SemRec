@@ -1,0 +1,1450 @@
+{
+ "(제목 없음)": {
+  "ja": "(タイトルなし)",
+  "en": "(untitled)"
+ },
+ "차례 기다리는 중": {
+  "ja": "順番待ち",
+  "en": "Waiting in line"
+ },
+ "실행 실패: %@": {
+  "ja": "起動に失敗しました: %@",
+  "en": "Could not start: %@"
+ },
+ "세미나기록": {
+  "ja": "セミナー記録",
+  "en": "Seminar Notes"
+ },
+ "세미나": {
+  "ja": "セミナー",
+  "en": "Seminar"
+ },
+ "저장 폴더를 만들 수 없습니다: %@": {
+  "ja": "保存フォルダを作成できません: %@",
+  "en": "Can't create the save folder: %@"
+ },
+ "녹화가 정상적으로 끝나지 않았습니다 (코드 %d). 진단을 돌려 보세요.": {
+  "ja": "記録が正常に終了しませんでした (コード %d)。診断を実行してみてください。",
+  "en": "Recording did not finish normally (code %d). Try running Diagnostics."
+ },
+ "정리 시작…": {
+  "ja": "仕上げを開始…",
+  "en": "Starting…"
+ },
+ "실행 실패": {
+  "ja": "起動に失敗しました",
+  "en": "Could not start"
+ },
+ "슬라이드 정리 중…": {
+  "ja": "スライドを整理中…",
+  "en": "Cleaning up slides…"
+ },
+ "슬라이드 글자 읽는 중…": {
+  "ja": "スライドの文字を読み取り中…",
+  "en": "Reading text on slides…"
+ },
+ "받아쓰기 언어 자료 내려받는 중… (처음 한 번만)": {
+  "ja": "文字起こし用の言語データをダウンロード中… (初回のみ)",
+  "en": "Downloading speech data for this language… (first time only)"
+ },
+ "받아쓰기 중…": {
+  "ja": "文字起こし中…",
+  "en": "Transcribing…"
+ },
+ "반응 정리 중…": {
+  "ja": "リアクションを整理中…",
+  "en": "Processing reactions…"
+ },
+ "받아쓰기에 실패했습니다. 녹음 파일(audio.m4a)은 폴더에 남아 있습니다.": {
+  "ja": "文字起こしに失敗しました。録音ファイル (audio.m4a) はフォルダに残っています。",
+  "en": "Transcription failed. The recording (audio.m4a) is still in the folder."
+ },
+ "%@_메모_%@": {
+  "ja": "%@_メモ_%@",
+  "en": "%@_memo_%@"
+ },
+ "%@_메모_%@_%lld": {
+  "ja": "%@_メモ_%@_%lld",
+  "en": "%@_memo_%@_%lld"
+ },
+ "모두 정상": {
+  "ja": "すべて正常",
+  "en": "All good"
+ },
+ "진단이 중간에 멈췄습니다 (코드 %d)": {
+  "ja": "診断が途中で止まりました (コード %d)",
+  "en": "Diagnostics stopped early (code %d)"
+ },
+ "세미나 기록 진단 (%@)\n": {
+  "ja": "セミナー記録 診断 (%@)\n",
+  "en": "Seminar Recorder diagnostics (%@)\n"
+ },
+ "결과: %@": {
+  "ja": "結果: %@",
+  "en": "Result: %@"
+ },
+ "AI용 정리본을 복사했습니다 (%lld천 자) — AI 채팅에 붙여넣으면 됩니다": {
+  "ja": "AI用のまとめをコピーしました (約%lld千字)。AIチャットに貼り付けてください",
+  "en": "Copied the AI version (about %lldk characters). Paste it into an AI chat"
+ },
+ "브라우저": {
+  "ja": "ブラウザ",
+  "en": "Browser"
+ },
+ "창 고르기": {
+  "ja": "ウインドウを選ぶ",
+  "en": "Pick a window"
+ },
+ "화면 전체": {
+  "ja": "画面全体",
+  "en": "Entire screen"
+ },
+ "한국어": {
+  "ja": "韓国語",
+  "en": "Korean"
+ },
+ "영어": {
+  "ja": "英語",
+  "en": "English"
+ },
+ "일본어": {
+  "ja": "日本語",
+  "en": "Japanese"
+ },
+ "맥북·아이폰 음성 메모나 음성 파일을 대본으로 만듭니다. 원본은 복사하지 않고 대본만 기록 폴더에 남습니다. 녹화 중에도 됩니다. 언어는 위 「언어」 설정을 따릅니다.": {
+  "ja": "Mac・iPhoneのボイスメモや音声ファイルを文字起こしします。元のファイルはコピーせず、文字起こしだけを記録フォルダに残します。記録中でも使えます。言語は上の「言語」の設定に従います。",
+  "en": "Transcribes voice memos from your Mac or iPhone, or any audio file. The original is not copied; only the transcript goes into the records folder. Works while recording too. Uses the language chosen above."
+ },
+ "녹화를 끝냅니다. 받아쓰기·정리는 아래 「정리」 목록에서 따로 돌아가니, 바로 다음 녹화를 시작해도 됩니다.": {
+  "ja": "記録を終了します。文字起こしと仕上げは下の「仕上げ」で別に進むので、すぐに次の記録を始められます。",
+  "en": "Ends the recording. Transcription continues separately under “Processing” below, so you can start the next recording right away."
+ },
+ "먼저 위 목록에서 찍을 창을 고르세요.": {
+  "ja": "先に上のリストから記録するウインドウを選んでください。",
+  "en": "First pick a window to record from the list above."
+ },
+ "녹화를 시작합니다. 끝나면 「정지」를 누르세요. 소리가 20분 넘게 안 나면 알아서 멈춥니다.": {
+  "ja": "記録を開始します。終わったら「停止」を押してください。20分以上音がないと自動で止まります。",
+  "en": "Starts recording. Press Stop when done. It stops by itself after 20 minutes of silence."
+ },
+ "정리": {
+  "ja": "仕上げ",
+  "en": "Processing"
+ },
+ "받아쓰기": {
+  "ja": "文字起こし",
+  "en": "Transcribe"
+ },
+ "음성 파일 받아쓰기…": {
+  "ja": "音声ファイルを文字起こし…",
+  "en": "Transcribe an audio file…"
+ },
+ "끌어다 놓아도 됨": {
+  "ja": "ドラッグでも可",
+  "en": "or drop it here"
+ },
+ "여기에 저장": {
+  "ja": "ここに保存",
+  "en": "Save here"
+ },
+ "세미나 기록": {
+  "ja": "セミナー記録",
+  "en": "Seminar Recorder"
+ },
+ "앱 화면과 노트에 쓰는 언어를 바꿉니다. 바꾸면 앱이 다시 열립니다. (녹화·정리 중에는 바꿀 수 없음)": {
+  "ja": "アプリの画面とノートの言語を変えます。変更するとアプリが開き直します。(記録中・仕上げ中は変更できません)",
+  "en": "Changes the language of the app and notes. The app reopens after the change. (Not available while recording or processing.)"
+ },
+ "자동 (Mac 언어)": {
+  "ja": "自動 (Macの言語)",
+  "en": "Automatic (Mac language)"
+ },
+ "이름 (예: SGS 설명회) — 비워도 됨": {
+  "ja": "名前 (例: 会社説明会) — 空欄でも可",
+  "en": "Name (e.g. Company briefing) — optional"
+ },
+ "기록 폴더 이름과 노트 제목이 됩니다. 비우면 「세미나」로 저장됩니다.": {
+  "ja": "記録フォルダの名前とノートのタイトルになります。空欄なら「セミナー」になります。",
+  "en": "Used for the folder name and note title. If empty, “Seminar” is used."
+ },
+ "「앱 — 창 제목」으로 보입니다. 브라우저면 지금 앞에 열린 탭 제목이 나옵니다 (예: Meet - …). 최소화한 창은 목록에 없습니다.": {
+  "ja": "「アプリ — ウインドウ名」の形で表示されます。ブラウザなら、いま前面にあるタブの名前が出ます (例: Meet - …)。最小化したウインドウは出ません。",
+  "en": "Shown as “App — window title”. For browsers it is the title of the front tab (e.g. Meet - …). Minimized windows are not listed."
+ },
+ "창 목록 새로 고침": {
+  "ja": "ウインドウの一覧を更新",
+  "en": "Refresh window list"
+ },
+ "창 찾는 중…": {
+  "ja": "ウインドウを探しています…",
+  "en": "Looking for windows…"
+ },
+ "보이는 창이 없음": {
+  "ja": "表示中のウインドウがありません",
+  "en": "No visible windows"
+ },
+ "창을 고르세요": {
+  "ja": "ウインドウを選んでください",
+  "en": "Choose a window"
+ },
+ "무엇을 찍고, 어떤 소리를 녹음하나요?\n• Teams·Zoom·브라우저: 그 앱의 회의 창을 알아서 찾아 찍고, 소리도 그 앱 것만 녹음합니다.\n• 창 고르기: 목록에서 고른 창만 찍고, 소리는 그 창의 앱 것만 녹음합니다. (Google Meet 등 자동으로 못 찾을 때)\n• 화면 전체: 화면 전체를 찍고, Mac에서 나는 모든 소리를 녹음합니다.\n\n녹화하면서 음악·영상 같은 다른 소리를 틀어도 될까?\n• 화면 전체가 아니면 다른 앱 소리는 녹음되지 않습니다.\n• 단, 같은 앱 안의 소리는 나누지 못합니다. 세미나를 Chrome으로 보면서 Chrome 다른 탭에서 YouTube를 틀면 같이 녹음됩니다 → 다른 소리는 다른 브라우저나 다른 앱에서 트세요.": {
+  "ja": "何を撮って、どの音を録音しますか?\n• Teams・Zoom・ブラウザ: そのアプリの会議ウインドウを自動で見つけて撮り、音もそのアプリのものだけ録音します。\n• ウインドウを選ぶ: リストで選んだウインドウだけを撮り、音はそのアプリのものだけ録音します。(Google Meetなど、自動で見つからないとき)\n• 画面全体: 画面全体を撮り、Macから出るすべての音を録音します。\n\n記録中に音楽や動画など、別の音を流しても大丈夫?\n• 「画面全体」以外なら、ほかのアプリの音は録音されません。\n• ただし、同じアプリの中の音は分けられません。Chromeでセミナーを見ながらChromeの別タブでYouTubeを流すと、一緒に録音されます → 別の音は別のブラウザか別のアプリで流してください。",
+  "en": "What gets captured, and which sound is recorded?\n• Teams / Zoom / Browser: finds that app's meeting window and captures it, recording only that app's sound.\n• Pick a window: captures only the window you choose and records only that app's sound. (For Google Meet and others that aren't found automatically)\n• Entire screen: captures the whole screen and records all sound from your Mac.\n\nCan I play music or videos while recording?\n• Unless you chose Entire screen, sound from other apps is not recorded.\n• Sounds within the same app can't be separated. If you watch the seminar in Chrome and play YouTube in another Chrome tab, both are recorded → play other sound in a different browser or app."
+ },
+ "말하는 사람의 언어를 고르세요. 틀리게 고르면 받아쓰기가 엉망이 됩니다. 섞여 있으면 가장 많이 쓰는 언어로.": {
+  "ja": "話し手の言語を選んでください。間違えると文字起こしがめちゃくちゃになります。混ざっている場合は、いちばん多い言語を。",
+  "en": "Choose the language being spoken. The wrong choice ruins the transcript. If mixed, pick the main one."
+ },
+ "• 들으면서: 녹음하면서 스피커·이어폰으로도 들립니다. 면접·면담·회의는 이쪽.\n• 무음: 녹음은 그대로 되고 내 귀에만 안 들립니다. 수업을 틀어 두고 다른 일을 할 때.\n  Teams·Zoom·브라우저·창 고르기에서는 그 앱만 조용해지고, 화면 전체에서는 Mac 전체가 조용해집니다.\n• 녹화 중에도 바꿀 수 있습니다.": {
+  "ja": "• 聞きながら: 録音しながら、スピーカーやイヤホンでも聞こえます。面接・面談・会議はこちら。\n• 消音: 録音はそのままで、自分の耳にだけ聞こえません。授業を流しておいて別のことをするとき。\n  Teams・Zoom・ブラウザ・ウインドウを選ぶ、ではそのアプリだけが、画面全体ではMac全体が静かになります。\n• 記録中でも切り替えられます。",
+  "en": "• Listen: you hear it through speakers or earphones while recording. Use this for interviews and meetings.\n• Muted: recording continues but you don't hear it. For when a class runs while you do something else.\n  With Teams, Zoom, Browser or Pick a window, only that app goes quiet; with Entire screen, the whole Mac does.\n• You can switch while recording."
+ },
+ "들으면서": {
+  "ja": "聞きながら",
+  "en": "Listen"
+ },
+ "무음 (수업 중)": {
+  "ja": "消音 (授業中)",
+  "en": "Muted (in class)"
+ },
+ "무음": {
+  "ja": "消音",
+  "en": "Muted"
+ },
+ "고른 창만 찍고, 소리는 그 앱 소리만 받습니다. 창을 옮기거나 크기를 바꿔도 따라갑니다. 다른 데스크톱으로 가면 돌아올 때까지 기다립니다.": {
+  "ja": "選んだウインドウだけを撮り、音はそのアプリのものだけ録音します。動かしたり大きさを変えたりしても追いかけます。別のデスクトップに移ると、戻るまで待ちます。",
+  "en": "Captures only the chosen window and records only that app's sound. Follows it when moved or resized. If it goes to another desktop, waits until it returns."
+ },
+ "소리: Mac의 모든 소리를 받습니다. 무음이면 Mac 전체가 조용해집니다.": {
+  "ja": "Macから出るすべての音を録音します。消音にするとMac全体が静かになります。",
+  "en": "Records all sound from your Mac. Muting silences the whole Mac."
+ },
+ "브라우저 소리만 받습니다. 유튜브·릴스·인스타·X 스레드처럼 재생·스크롤하는 내용도 기록합니다.": {
+  "ja": "ブラウザの音だけを録音します。YouTube・リール・Instagram・Xのスレッドなど、再生やスクロールする内容も記録します。",
+  "en": "Records only the browser's sound. Also captures things you play or scroll, like YouTube, Reels, Instagram or X threads."
+ },
+ "이 앱 소리만 받습니다. 음악 등 다른 앱 소리는 녹음되지 않고, 무음도 이 앱만 조용해집니다.": {
+  "ja": "このアプリの音だけを録音します。音楽などほかのアプリの音は入らず、消音もこのアプリだけです。",
+  "en": "Records only this app's sound. Music and other apps are left out, and muting affects only this app."
+ },
+ "내 마이크도 녹음": {
+  "ja": "自分のマイクも録音",
+  "en": "Record my mic too"
+ },
+ "면접·면담·회의": {
+  "ja": "面接・面談・会議",
+  "en": "Interviews, meetings"
+ },
+ "내 목소리를 mic.m4a 로 따로 녹음하고, 대본에 「나」「상대」로 나눠 적습니다.": {
+  "ja": "自分の声を mic.m4a に別に録音し、文字起こしで「自分」「相手」に分けて書きます。",
+  "en": "Records your voice separately in mic.m4a and labels the transcript “Me” and “Them”."
+ },
+ "무음이면 상대 목소리가 안 들립니다. 면접·면담에는 「들으면서」를 고르세요.": {
+  "ja": "消音だと相手の声が聞こえません。面接・面談では「聞きながら」を選んでください。",
+  "en": "When muted you can't hear the other person. For interviews, choose Listen."
+ },
+ "이어폰을 쓰면 상대 목소리가 마이크에 다시 들어가지 않아 대본이 더 깔끔합니다.": {
+  "ja": "イヤホンを使うと相手の声がマイクに入らず、文字起こしがきれいになります。",
+  "en": "With earphones, the other person's voice doesn't leak into your mic, so the transcript is cleaner."
+ },
+ "대본만": {
+  "ja": "文字起こしだけ",
+  "en": "Transcript only"
+ },
+ "슬라이드 안 찍음 — 자료가 있는 강의": {
+  "ja": "スライドなし・資料がある講義",
+  "en": "No slides, for handout lectures"
+ },
+ "소리만 녹음해 대본을 만듭니다. 화면 그림은 저장하지 않아 기록이 가볍습니다. 앱을 다시 열면 꺼집니다.": {
+  "ja": "音だけを録音して文字起こしを作ります。画面の画像を保存しないので軽くなります。アプリを開き直すとオフに戻ります。",
+  "en": "Records sound only and makes a transcript. No screen images are saved, so records stay small. Turns off when the app reopens."
+ },
+ "반응 기록": {
+  "ja": "リアクション記録",
+  "en": "Reactions"
+ },
+ "끄덕임·갸우뚱·웃음·박수": {
+  "ja": "うなずき・首かしげ・笑い・拍手",
+  "en": "Nods, head tilts, laughs, applause"
+ },
+ "화면 속 얼굴의 고개 각도만 숫자로 남기고, 대본의 발화마다 그 뒤에 나온 끄덕임·도리질·갸우뚱과, 녹음에서 찾은 웃음·박수를 붙입니다. 영상·얼굴 그림은 저장하지 않고, 누구인지도 알아보지 않습니다.": {
+  "ja": "画面に映る顔の向きの角度だけを数字で残し、発言ごとに、そのあとのうなずき・首振り・首かしげと、録音から見つけた笑い・拍手を付けます。映像や顔の画像は保存せず、誰かの識別もしません。",
+  "en": "Keeps only head angles of faces on screen as numbers, then attaches nods, head shakes and tilts, plus laughs and applause found in the audio, to each remark. No video or face images are saved, and no one is identified."
+ },
+ "상대의 얼굴을 분석합니다. 상대가 동의한 경우에만 켜세요. 감정 판정이 아니며, 일본어 대화의 끄덕임은 대개 「듣고 있다」는 신호입니다. 앱을 다시 열면 꺼집니다.": {
+  "ja": "相手の顔を分析します。相手が同意した場合だけオンにしてください。感情の判定ではなく、日本語の会話のうなずきはたいてい「聞いています」の合図です。アプリを開き直すとオフに戻ります。",
+  "en": "This analyzes other people's faces. Turn it on only with their consent. It does not judge emotion; in Japanese conversation a nod usually just means “I'm listening”. Turns off when the app reopens."
+ },
+ "PDF·PowerPoint·Word·텍스트 파일의 글자를 받아쓰기 힌트로 씁니다. 자료 용어와 발음이 비슷하게 잘못 받아쓴 곳은 〔→용어?〕로 표시합니다. 파일은 복사하지 않고 글자만 남깁니다.": {
+  "ja": "PDF・PowerPoint・Word・テキストの文字を文字起こしのヒントに使います。資料の用語と発音が似ていて聞き間違えた所は〔→用語?〕と表示します。ファイルはコピーせず、文字だけを残します。",
+  "en": "Uses text from a PDF, PowerPoint, Word or text file as transcription hints. Words likely misheard for a similar-sounding term are marked 〔→term?〕. The file isn't copied; only its text is kept."
+ },
+ "받아쓰기가 회사 이름·제품 이름을 더 잘 알아듣게 하는 힌트입니다. 슬라이드에 적힌 단어는 자동으로 들어갑니다.": {
+  "ja": "会社名や製品名を聞き取りやすくするヒントです。スライドに書かれた言葉は自動で入ります。",
+  "en": "Hints that help recognize company and product names. Words on the slides are added automatically."
+ },
+ "강의 자료 고르기": {
+  "ja": "講義資料を選ぶ",
+  "en": "Choose handout"
+ },
+ "선택": {
+  "ja": "任意",
+  "en": "optional"
+ },
+ "자료로 쓰기": {
+  "ja": "資料として使う",
+  "en": "Use as handout"
+ },
+ "받아쓰기 힌트": {
+  "ja": "文字起こしのヒント",
+  "en": "Transcription hints"
+ },
+ "회사 (선택)": {
+  "ja": "会社 (任意)",
+  "en": "Company (optional)"
+ },
+ "고유명사 (쉼표로, 선택)": {
+  "ja": "固有名詞 (カンマ区切り・任意)",
+  "en": "Names, comma-separated"
+ },
+ "기록 폴더": {
+  "ja": "記録フォルダ",
+  "en": "Records"
+ },
+ "녹화·받아쓰기 결과가 모인 폴더를 Finder로 엽니다.": {
+  "ja": "記録と文字起こしの結果が入ったフォルダをFinderで開きます。",
+  "en": "Opens the folder with your recordings and transcripts in Finder."
+ },
+ "저장 위치": {
+  "ja": "保存先",
+  "en": "Save to"
+ },
+ "기록 폴더를 다른 곳으로 바꿉니다. 이미 있는 기록은 옮기지 않습니다.": {
+  "ja": "記録フォルダを別の場所に変えます。すでにある記録は移動しません。",
+  "en": "Changes where records are saved. Existing records are not moved."
+ },
+ "처음 안내": {
+  "ja": "はじめに",
+  "en": "Guide"
+ },
+ "설치 직후 보는 안내(필요한 조건·저장 폴더·권한)를 다시 엽니다.": {
+  "ja": "インストール直後の案内 (動作条件・保存先・許可) をもう一度開きます。",
+  "en": "Reopens the first-time guide (requirements, save folder, permissions)."
+ },
+ "진단": {
+  "ja": "診断",
+  "en": "Check"
+ },
+ "권한·소리·받아쓰기가 되는지 몇 초 만에 점검합니다. 소리가 안 들어오거나 녹화가 안 될 때 먼저 눌러 보세요.": {
+  "ja": "許可・音・文字起こしが動くかを数秒で確認します。音が入らない、記録できないときは、まずここを押してください。",
+  "en": "Checks permissions, sound and transcription in a few seconds. Press this first if there is no sound or recording fails."
+ },
+ "시작 중": {
+  "ja": "開始中",
+  "en": "Starting"
+ },
+ "녹화 중": {
+  "ja": "記録中",
+  "en": "Recording"
+ },
+ "정리 중": {
+  "ja": "仕上げ中",
+  "en": "Processing"
+ },
+ "대기": {
+  "ja": "待機中",
+  "en": "Idle"
+ },
+ "문제 발생": {
+  "ja": "問題が発生",
+  "en": "Problem"
+ },
+ "누르면 내 목소리 녹음을 켜거나 잠깐 끕니다. 끈 동안은 무음으로 채워 시각이 맞습니다.": {
+  "ja": "自分の声の録音をオンにしたり一時的に止めたりします。止めている間は無音で埋めるので時刻はずれません。",
+  "en": "Turns recording of your voice on or pauses it. Paused time is filled with silence, so timestamps stay right."
+ },
+ "누르면 슬라이드 찍기를 켜거나 끕니다. 소리는 계속 녹음됩니다.": {
+  "ja": "スライドの撮影をオン・オフします。音の録音は続きます。",
+  "en": "Turns slide capture on or off. Sound keeps recording."
+ },
+ "누르면 고개 움직임 기록을 켜거나 끕니다. 상대가 동의한 경우에만 켜세요.": {
+  "ja": "頭の動きの記録をオン・オフします。相手が同意した場合だけオンにしてください。",
+  "en": "Turns head-movement recording on or off. Turn it on only with consent."
+ },
+ "소리 크기. 상대가 말할 때 움직이면 녹음되고 있는 것입니다.": {
+  "ja": "音の大きさです。相手が話しているときに動いていれば録音できています。",
+  "en": "Sound level. If it moves while the other person talks, it is recording."
+ },
+ "슬라이드 %lld장": {
+  "ja": "スライド %lld枚",
+  "en": "%lld slides"
+ },
+ "녹화를 멈추지 않고 내 귀에 들리게 할지 바꿉니다. 녹음은 그대로 됩니다.": {
+  "ja": "記録を止めずに、自分に聞こえるかどうかを切り替えます。録音はそのまま続きます。",
+  "en": "Switches whether you hear the sound, without stopping. Recording continues."
+ },
+ "반응 기록 켜짐: 상대가 동의한 경우에만 쓰세요.": {
+  "ja": "リアクション記録オン: 相手が同意した場合だけ使ってください。",
+  "en": "Reactions on: use only with consent."
+ },
+ "소리가 안 들어오고 있어요. 상대가 말하는 중인데도 이러면 정지 후 진단을 돌려 보세요.": {
+  "ja": "音が入っていません。相手が話しているのにこの表示が出るなら、停止して診断を実行してください。",
+  "en": "No sound is coming in. If someone is talking right now, stop and run Check."
+ },
+ "내 마이크": {
+  "ja": "マイク",
+  "en": "My mic"
+ },
+ "슬라이드": {
+  "ja": "スライド",
+  "en": "Slides"
+ },
+ "반응": {
+  "ja": "リアクション",
+  "en": "Reactions"
+ },
+ "정지": {
+  "ja": "停止",
+  "en": "Stop"
+ },
+ "정리는 뒤에서": {
+  "ja": "仕上げは裏で",
+  "en": "processing continues"
+ },
+ "녹화 시작": {
+  "ja": "記録を開始",
+  "en": "Start recording"
+ },
+ "세미나 기록 — 처음 안내": {
+  "ja": "セミナー記録 — はじめに",
+  "en": "Seminar Recorder — Getting started"
+ },
+ "온라인 세미나·수업·면담의 소리와 슬라이드를 기록하고, 이 Mac 안에서 받아써서 노트를 만듭니다. 녹음·받아쓰기는 인터넷으로 보내지 않습니다.": {
+  "ja": "オンラインのセミナー・授業・面談の音とスライドを記録し、このMacの中で文字起こししてノートを作ります。録音も文字起こしもインターネットには送りません。",
+  "en": "Records the sound and slides of online seminars, classes and meetings, then transcribes them on this Mac to make notes. Recordings and transcripts are never sent over the internet."
+ },
+ "이 Mac에서 돌아가나요?": {
+  "ja": "このMacで動きますか?",
+  "en": "Will it run on this Mac?"
+ },
+ "기록을 어디에 둘까요?": {
+  "ja": "記録をどこに保存しますか?",
+  "en": "Where should records go?"
+ },
+ "권한 허용하기": {
+  "ja": "許可する",
+  "en": "Allow permissions"
+ },
+ "%@ — 조건(macOS 26 이상)을 만족합니다.": {
+  "ja": "%@ — 条件 (macOS 26以降) を満たしています。",
+  "en": "%@ — meets the requirement (macOS 26 or later)."
+ },
+ "Apple 칩(M1 이후) Mac": {
+  "ja": "Appleチップ (M1以降) のMac",
+  "en": "Mac with Apple chip (M1 or later)"
+ },
+ "Intel Mac입니다. 녹화는 되지만 받아쓰기가 안 되거나 느릴 수 있습니다 (시험해 보지 않음).": {
+  "ja": "IntelのMacです。記録はできますが、文字起こしは動かないか遅い可能性があります (未確認)。",
+  "en": "This is an Intel Mac. Recording works, but transcription may be slow or not work (untested)."
+ },
+ "다른 폴더로 바꾸기…": {
+  "ja": "別のフォルダに変更…",
+  "en": "Change folder…"
+ },
+ "그대로 두면 「문서 › 세미나기록」에 저장됩니다. 나중에 아래 「저장 위치」로도 바꿀 수 있습니다.": {
+  "ja": "そのままなら上のフォルダに保存されます。あとで下の「保存先」からも変えられます。",
+  "en": "If you leave it, records go to the folder above. You can change it later with “Save to” at the bottom."
+ },
+ "아래 「점검 시작」을 누르면 Mac이 권한을 물어봅니다. 뜨는 창마다 「허용」을 누르세요.": {
+  "ja": "下の「確認を開始」を押すと、Macが許可を求めます。出てくる画面ごとに「許可」を押してください。",
+  "en": "Press “Start check” below and your Mac will ask for permissions. Press Allow each time."
+ },
+ "허용한 뒤 「앱을 다시 열라」는 말이 나오면 앱을 끄고 다시 켜세요. 창이 안 뜨거나 실수로 거절했다면 시스템 설정에서 「세미나 기록」을 켜면 됩니다.": {
+  "ja": "許可したあと「アプリを開き直してください」と出たら、アプリを終了してもう一度開いてください。画面が出ない、または間違えて拒否したときは、システム設定で「セミナー記録」をオンにしてください。",
+  "en": "If you're told to reopen the app after allowing, quit and open it again. If no prompt appears or you declined by mistake, turn on “Seminar Recorder” in System Settings."
+ },
+ "받아쓰기를 처음 할 때 언어 자료를 한 번 내려받습니다 (인터넷 필요, 몇 분).": {
+  "ja": "初めて文字起こしするとき、言語データを一度だけダウンロードします (インターネットが必要・数分)。",
+  "en": "The first transcription downloads speech data once (needs internet, a few minutes)."
+ },
+ "• 화면 및 시스템 오디오 녹음 — 꼭 필요 (화면·소리 녹화)": {
+  "ja": "• 画面収録とシステムオーディオ録音 — 必須 (画面と音の記録)",
+  "en": "• Screen & System Audio Recording — required (screen and sound)"
+ },
+ "• 마이크 — 「내 마이크도 녹음」을 쓸 때만": {
+  "ja": "• マイク — 「自分のマイクも録音」を使うときだけ",
+  "en": "• Microphone — only if you use “Record my mic too”"
+ },
+ "화면 기록 설정 열기": {
+  "ja": "画面収録の設定を開く",
+  "en": "Open screen recording settings"
+ },
+ "마이크 설정 열기": {
+  "ja": "マイクの設定を開く",
+  "en": "Open microphone settings"
+ },
+ "나중에": {
+  "ja": "あとで",
+  "en": "Later"
+ },
+ "점검 시작": {
+  "ja": "確認を開始",
+  "en": "Start check"
+ },
+ "기록 실패 가능성: ": {
+  "ja": "記録に失敗した可能性: ",
+  "en": "Recording may have failed: "
+ },
+ "주의: ": {
+  "ja": "注意: ",
+  "en": "Note: "
+ },
+ " — 노트의 「확인 필요」 참고": {
+  "ja": " — ノートの「要確認」を参照",
+  "en": " — see “To check” in the notes"
+ },
+ "목록에서만 지웁니다 (파일은 그대로)": {
+  "ja": "リストから消すだけです (ファイルは残ります)",
+  "en": "Only removes it from this list (files stay)"
+ },
+ "AI용 복사": {
+  "ja": "AI用にコピー",
+  "en": "Copy for AI"
+ },
+ "요약·질문용으로 줄인 기록(ai_pack.md)을 클립보드에 복사합니다. Claude 등에 그대로 붙여넣으세요.": {
+  "ja": "要約や質問用に短くした記録 (ai_pack.md) をクリップボードにコピーします。Claudeなどにそのまま貼り付けてください。",
+  "en": "Copies a shortened record (ai_pack.md) for summaries and questions. Paste it straight into Claude or similar."
+ },
+ "노트 열기": {
+  "ja": "ノートを開く",
+  "en": "Open notes"
+ },
+ "사람이 읽는 노트(대본·슬라이드·확인할 곳)를 엽니다.": {
+  "ja": "人が読むためのノート (文字起こし・スライド・要確認) を開きます。",
+  "en": "Opens the readable notes (transcript, slides, things to check)."
+ },
+ "폴더": {
+  "ja": "フォルダ",
+  "en": "Folder"
+ },
+ "이 녹화의 폴더를 엽니다 (음성·슬라이드·대본 원본).": {
+  "ja": "この記録のフォルダを開きます (音声・スライド・文字起こしの元データ)。",
+  "en": "Opens this record's folder (original audio, slides, transcript)."
+ },
+ "자가 진단": {
+  "ja": "自己診断",
+  "en": "Self-check"
+ },
+ "권한 · 소리 받기 · 녹음 시각 · 소리 전환 · 받아쓰기를 차례로 확인합니다. 시험 음성은 무음 모드로 재생되므로 스피커로 들리지 않는 게 정상입니다.": {
+  "ja": "許可・音の受信・録音時刻・音の切り替え・文字起こしを順に確認します。テスト音声は消音で再生されるので、スピーカーから聞こえないのが正常です。",
+  "en": "Checks permissions, sound capture, timing, sound switching and transcription in turn. The test voice plays muted, so hearing nothing is normal."
+ },
+ "결과 복사": {
+  "ja": "結果をコピー",
+  "en": "Copy result"
+ },
+ "다시 진단": {
+  "ja": "もう一度診断",
+  "en": "Check again"
+ },
+ "닫기": {
+  "ja": "閉じる",
+  "en": "Close"
+ },
+ "아직 정리 중인 기록이 있습니다": {
+  "ja": "まだ仕上げ中の記録があります",
+  "en": "Some records are still processing"
+ },
+ "지금 끄면 받아쓰기가 멈춥니다. 녹음·슬라이드 파일은 남지만 노트는 만들어지지 않습니다.": {
+  "ja": "いま終了すると文字起こしが止まります。録音とスライドは残りますが、ノートは作られません。",
+  "en": "Quitting now stops transcription. Audio and slides are kept, but no notes will be made."
+ },
+ "기다리기": {
+  "ja": "待つ",
+  "en": "Wait"
+ },
+ "그래도 종료": {
+  "ja": "それでも終了",
+  "en": "Quit anyway"
+ },
+ "녹화 중 %@ · 슬라이드 %lld장": {
+  "ja": "記録中 %@ ・ スライド %lld枚",
+  "en": "Recording %@ · %lld slides"
+ },
+ "🔈 소리 켜기 (들으면서)": {
+  "ja": "🔈 音を出す (聞きながら)",
+  "en": "🔈 Unmute (listen)"
+ },
+ "🔇 소리 끄기 (수업 중)": {
+  "ja": "🔇 音を消す (授業中)",
+  "en": "🔇 Mute (in class)"
+ },
+ "■ 정지 (정리는 뒤에서)": {
+  "ja": "■ 停止 (仕上げは裏で)",
+  "en": "■ Stop (processing continues)"
+ },
+ "정리 중 (%lld건)": {
+  "ja": "仕上げ中 (%lld件)",
+  "en": "Processing (%lld)"
+ },
+ "대기 중": {
+  "ja": "待機中",
+  "en": "Idle"
+ },
+ "창 열기": {
+  "ja": "ウインドウを開く",
+  "en": "Open window"
+ },
+ "종료": {
+  "ja": "終了",
+  "en": "Quit"
+ },
+ "이미 대본이 있는 폴더입니다: %@": {
+  "ja": "すでに文字起こしがあるフォルダです: %@",
+  "en": "This folder already has a transcript: %@"
+ },
+ "형식 바꾸는 중 (%@)…": {
+  "ja": "形式を変換中 (%@)…",
+  "en": "Converting format (%@)…"
+ },
+ "이 형식은 읽을 수 없습니다: %@": {
+  "ja": "この形式は読み込めません: %@",
+  "en": "Can't read this format: %@"
+ },
+ "음성 파일이 없습니다: %@": {
+  "ja": "音声ファイルがありません: %@",
+  "en": "Audio file not found: %@"
+ },
+ "--src <음성파일> 이 필요합니다": {
+  "ja": "--src <音声ファイル> が必要です",
+  "en": "--src <audio file> is required"
+ },
+ "형식 바꾸기 실패: %@": {
+  "ja": "形式の変換に失敗しました: %@",
+  "en": "Format conversion failed: %@"
+ },
+ "자료: %@ 글자 %lld자 → 받아쓰기 힌트로 사용": {
+  "ja": "資料: %@ の %lld字 → 文字起こしのヒントに使用",
+  "en": "Handout: %@, %lld characters → used as transcription hints"
+ },
+ "자료에서 글자를 읽지 못했습니다 (%@) — 그림으로만 된 PDF일 수 있음. 녹화는 그대로 진행": {
+  "ja": "資料から文字を読み取れませんでした (%@) — 画像だけのPDFかもしれません。記録はそのまま続けます",
+  "en": "Couldn't read text from the handout (%@) — it may be an image-only PDF. Recording continues"
+ },
+ "마이크 소리 변환기를 만들지 못했습니다": {
+  "ja": "マイク音声の変換を準備できませんでした",
+  "en": "Couldn't set up the microphone converter"
+ },
+ "마이크를 찾지 못했습니다": {
+  "ja": "マイクが見つかりません",
+  "en": "No microphone found"
+ },
+ "[%@] 대본 「%@%@」 ↔ 슬라이드 %lld 「%@%@」 → 자릿수가 10배 다름": {
+  "ja": "[%@] 発言「%@%@」 ↔ スライド%lld「%@%@」 → 桁が10倍違う",
+  "en": "[%@] Transcript “%@%@” ↔ slide %lld “%@%@” → off by a factor of 10"
+ },
+ "[%@] 대본 「%@%@」 ↔ 슬라이드 %lld 「%@%@」 → 슬라이드 쪽이 정확할 가능성 높음": {
+  "ja": "[%@] 発言「%@%@」 ↔ スライド%lld「%@%@」 → スライドの方が正しい可能性が高い",
+  "en": "[%@] Transcript “%@%@” ↔ slide %lld “%@%@” → the slide is probably right"
+ },
+ "원본 음성": {
+  "ja": "元の音声",
+  "en": "the original audio"
+ },
+ "%@–%@ 받아쓰기 없음 (소리는 있었음 → %@로 다시 듣기)": {
+  "ja": "%@–%@ 文字起こしなし (音はあった → %@で聞き直す)",
+  "en": "%@–%@ no transcript (there was sound → listen again in %@)"
+ },
+ "슬라이드 %lld: %@": {
+  "ja": "スライド%lld: %@",
+  "en": "Slide %lld: %@"
+ },
+ "대본이 거의 없음 (%lld자) — 소리가 녹음되지 않았거나 행사 전 대기만 녹화된 듯": {
+  "ja": "文字起こしがほとんどない (%lld字) — 音が録音されなかったか、開始前の待ち時間だけを記録した可能性",
+  "en": "Almost no transcript (%lld characters) — sound may not have been recorded, or only the waiting time was"
+ },
+ "받아쓰기 빈 구간 %lld곳": {
+  "ja": "文字起こしの空白 %lldか所",
+  "en": "%lld gaps in the transcript"
+ },
+ "일시: %@": {
+  "ja": "日時: %@",
+  "en": "Date: %@"
+ },
+ "길이: %@": {
+  "ja": "長さ: %@",
+  "en": "Length: %@"
+ },
+ ", 중복 %lld장 정리": {
+  "ja": "、重複%lld枚を整理",
+  "en": ", %lld duplicates removed"
+ },
+ "슬라이드 %lld장(정보 있는 것 %lld장%@)": {
+  "ja": "スライド%lld枚 (情報のあるもの%lld枚%@)",
+  "en": "%lld slides (%lld with content%@)"
+ },
+ "언어 %@": {
+  "ja": "言語 %@",
+  "en": "Language %@"
+ },
+ "품질": {
+  "ja": "品質",
+  "en": "Quality"
+ },
+ "숫자 확인 (대본 ↔ 슬라이드)": {
+  "ja": "数字の確認 (発言 ↔ スライド)",
+  "en": "Numbers to check (transcript ↔ slides)"
+ },
+ "받아쓰기 빈 구간": {
+  "ja": "文字起こしの空白",
+  "en": "Gaps in the transcript"
+ },
+ "알아듣기 어려웠던 문장": {
+  "ja": "聞き取りにくかった文",
+  "en": "Hard-to-hear sentences"
+ },
+ "날짜·마감 언급": {
+  "ja": "日付・締切の言及",
+  "en": "Dates and deadlines mentioned"
+ },
+ "QR 코드": {
+  "ja": "QRコード",
+  "en": "QR codes"
+ },
+ "자료 용어 확인 (발음이 비슷해 잘못 받아썼을 수 있음)": {
+  "ja": "資料の用語の確認 (発音が似ていて聞き間違えた可能性)",
+  "en": "Handout terms to check (possibly misheard)"
+ },
+ "반응 요약\n※얼굴 동작·웃음·박수 소리만 기록(감정 판정 아님). 일본어 대화의 끄덕임은 대개 「듣고 있음」 신호.\n": {
+  "ja": "リアクションのまとめ\n※顔の動き・笑い・拍手の音だけを記録 (感情の判定ではない)。日本語の会話のうなずきはたいてい「聞いています」の合図。\n",
+  "en": "Reaction summary\nNote: only head movements, laughs and applause are recorded (not emotion). In Japanese conversation a nod usually means “I'm listening”.\n"
+ },
+ "받아쓰기는 기계가 한 것 → 고유명사·숫자는 원래 소리로 확인\n": {
+  "ja": "文字起こしは機械によるもの → 固有名詞・数字は元の音で確認\n",
+  "en": "Transcribed by machine → check names and numbers against the audio\n"
+ },
+ "받아쓰기·슬라이드 글자는 기계가 읽은 것 → 숫자는 슬라이드 그림으로 확인\n": {
+  "ja": "文字起こしとスライドの文字は機械が読み取ったもの → 数字はスライド画像で確認\n",
+  "en": "Transcript and slide text were read by machine → check numbers against the slide images\n"
+ },
+ "확인 필요\n": {
+  "ja": "要確認\n",
+  "en": "To check\n"
+ },
+ "%@\n%@\n※대본은 기계 받아쓰기.": {
+  "ja": "%@\n%@\n※機械による文字起こし。",
+  "en": "%@\n%@\nNote: machine transcript."
+ },
+ " 숫자는 「슬라이드:」 줄이 더 정확.": {
+  "ja": " 数字は「スライド:」の行の方が正確。",
+  "en": " For numbers, the “Slide:” lines are more accurate."
+ },
+ "본문\n": {
+  "ja": "本文\n",
+  "en": "Transcript\n"
+ },
+ "[%@] (시작)": {
+  "ja": "[%@] (開始)",
+  "en": "[%@] (start)"
+ },
+ "[%@] 슬라이드 %lld": {
+  "ja": "[%@] スライド%lld",
+  "en": "[%@] Slide %lld"
+ },
+ "슬라이드: ": {
+  "ja": "スライド: ",
+  "en": "Slide: "
+ },
+ "반응 %@〕": {
+  "ja": "リアクション %@〕",
+  "en": "Reaction %@〕"
+ },
+ "확인 필요: 숫자 %lld · 빈 구간 %lld · 어려운 문장 %lld · 날짜 %lld · QR %lld": {
+  "ja": "数字 %lld ・ 空白 %lld ・ 聞き取りにくい文 %lld ・ 日付 %lld ・ QR %lld",
+  "en": "To check: numbers %lld · gaps %lld · unclear sentences %lld · dates %lld · QR %lld"
+ },
+ "이 Mac의 음성인식이 '%@'을 지원하지 않습니다. 지원: ": {
+  "ja": "このMacの音声認識は「%@」に対応していません。対応言語: ",
+  "en": "Speech recognition on this Mac doesn't support '%@'. Supported: "
+ },
+ "[%@] 「%@」 → 자료 용어 「%@」일 수 있음": {
+  "ja": "[%@] 「%@」 → 資料の用語「%@」かもしれません",
+  "en": "[%@] “%@” → may be the handout term “%@”"
+ },
+ "↳ 반응 ": {
+  "ja": "↳ リアクション ",
+  "en": "↳ Reaction "
+ },
+ "[%@] %@ (신뢰도 %@%%)": {
+  "ja": "[%@] %@ (信頼度 %@%%)",
+  "en": "[%@] %@ (confidence %@%%)"
+ },
+ "회사: %@": {
+  "ja": "会社: %@",
+  "en": "Company: %@"
+ },
+ "끄덕임이 몰린 발화 — %@  ↳ %@": {
+  "ja": "うなずきが集まった発言 — %@  ↳ %@",
+  "en": "Remark with many nods — %@  ↳ %@"
+ },
+ "갸우뚱·도리질이 나온 발화 — %@  ↳ %@": {
+  "ja": "首かしげ・首振りが出た発言 — %@  ↳ %@",
+  "en": "Remark with head tilts or shakes — %@  ↳ %@"
+ },
+ "웃음·박수가 나온 발화 — %@  ↳ %@": {
+  "ja": "笑い・拍手が出た発言 — %@  ↳ %@",
+  "en": "Remark with laughs or applause — %@  ↳ %@"
+ },
+ "슬라이드 %lld · %@ — [슬라이드 %lld](slides/%@)와 같은 화면*\n\n": {
+  "ja": "スライド%lld ・ %@ — [スライド%lld](slides/%@)と同じ画面*\n\n",
+  "en": "Slide %lld · %@ — same screen as [slide %lld](slides/%@)*\n\n"
+ },
+ "이때만 보인 글자: ": {
+  "ja": "このときだけ見えた文字: ",
+  "en": "Text visible only here: "
+ },
+ "슬라이드 %lld · %@\n\n![](slides/%@)\n\n": {
+  "ja": "スライド%lld ・ %@\n\n![](slides/%@)\n\n",
+  "en": "Slide %lld · %@\n\n![](slides/%@)\n\n"
+ },
+ "얼굴%lld": {
+  "ja": "顔%lld",
+  "en": "Face %lld"
+ },
+ "소리 시험 실패: %@": {
+  "ja": "音のテストに失敗しました: %@",
+  "en": "Sound test failed: %@"
+ },
+ "녹화를 시작하지 못했습니다: %@": {
+  "ja": "記録を開始できませんでした: %@",
+  "en": "Couldn't start recording: %@"
+ },
+ "이미 녹음 파일이 있는 폴더입니다: %@": {
+  "ja": "すでに録音ファイルがあるフォルダです: %@",
+  "en": "This folder already has a recording: %@"
+ },
+ "고른 창을 찾지 못했습니다 (창이 닫혔을 수 있음). 창 목록을 새로 고친 뒤 다시 골라 주세요.": {
+  "ja": "選んだウインドウが見つかりません (閉じられた可能性)。リストを更新して選び直してください。",
+  "en": "The chosen window wasn't found (it may have closed). Refresh the list and pick again."
+ },
+ "화면: %@ 「%@」 창만 (창을 옮기거나 전체 화면으로 바꿔도 따라감)": {
+  "ja": "画面: %@ 「%@」のウインドウだけ (動かしても全画面にしても追いかけます)",
+  "en": "Screen: %@, window “%@” only (followed when moved or made full screen)"
+ },
+ "화면: %@ 창 (회의 창이 보이면 그 창만 찍음)": {
+  "ja": "画面: %@ のウインドウ (会議ウインドウが見えたら、それだけを撮ります)",
+  "en": "Screen: %@ window (once a meeting window appears, only that is captured)"
+ },
+ "'%@' 앱이 실행 중이 아니라서 화면 전체 + 모든 소리를 기록합니다.": {
+  "ja": "「%@」が起動していないため、画面全体とすべての音を記録します。",
+  "en": "'%@' isn't running, so the entire screen and all sound are recorded."
+ },
+ "대상: 화면 전체 + 모든 소리": {
+  "ja": "対象: 画面全体とすべての音",
+  "en": "Recording: entire screen and all sound"
+ },
+ "아직 이 앱에서 소리가 나지 않습니다 — 소리가 나기 시작하면 자동으로 잡습니다": {
+  "ja": "まだこのアプリから音が出ていません — 音が出始めると自動で録音します",
+  "en": "No sound from this app yet — recording picks it up automatically once it starts"
+ },
+ "디스플레이를 찾지 못했습니다.": {
+  "ja": "ディスプレイが見つかりません。",
+  "en": "No display found."
+ },
+ "화면 기록 권한이 없습니다. 시스템 설정 > 개인정보 보호 및 보안 > '화면 및 시스템 오디오 기록'에서 이 앱(터미널에서 돌렸으면 터미널)을 켠 뒤 완전히 끄고 다시 실행해 주세요.\n(%@)": {
+  "ja": "画面収録の許可がありません。システム設定 › プライバシーとセキュリティ ›「画面収録とシステムオーディオ録音」でこのアプリをオンにし、完全に終了してから開き直してください。\n(%@)",
+  "en": "Screen recording isn't allowed. Turn this app on in System Settings › Privacy & Security › Screen & System Audio Recording, then quit it completely and reopen.\n(%@)"
+ },
+ "소리 변환기를 만들지 못했습니다 (%@)": {
+  "ja": "音声の変換を準備できませんでした (%@)",
+  "en": "Couldn't set up the sound converter (%@)"
+ },
+ "무음 %lld분 → 자동 종료": {
+  "ja": "無音 %lld分 → 自動終了",
+  "en": "%lld min of silence → stopped automatically"
+ },
+ "최대 시간 %lld분 → 자동 종료": {
+  "ja": "最大時間 %lld分 → 自動終了",
+  "en": "Maximum length %lld min → stopped automatically"
+ },
+ "%@ — macOS 26 이상이 필요합니다": {
+  "ja": "%@ — macOS 26以降が必要です",
+  "en": "%@ — macOS 26 or later is required"
+ },
+ "화면 기록 권한": {
+  "ja": "画面収録の許可",
+  "en": "Screen recording permission"
+ },
+ "허용됨": {
+  "ja": "許可済み",
+  "en": "Allowed"
+ },
+ " · 실행 중: ": {
+  "ja": " ・ 起動中: ",
+  "en": " · running: "
+ },
+ "마이크 권한": {
+  "ja": "マイクの許可",
+  "en": "Microphone permission"
+ },
+ "허용됨 (「내 마이크도 녹음」 사용 가능)": {
+  "ja": "許可済み (「自分のマイクも録音」を使えます)",
+  "en": "Allowed (“Record my mic too” is available)"
+ },
+ "아직 묻지 않음 — 「내 마이크도 녹음」을 처음 켤 때 물어봅니다": {
+  "ja": "まだ確認していません — 「自分のマイクも録音」を初めてオンにしたときに聞かれます",
+  "en": "Not asked yet — you'll be asked the first time you turn on “Record my mic too”"
+ },
+ "허용 안 됨 — 「내 마이크도 녹음」을 쓰려면 시스템 설정 › 개인정보 보호 및 보안 › 마이크에서 이 앱을 켜세요": {
+  "ja": "許可されていません — 「自分のマイクも録音」を使うには、システム設定 › プライバシーとセキュリティ › マイクでこのアプリをオンにしてください",
+  "en": "Not allowed — to use “Record my mic too”, turn this app on in System Settings › Privacy & Security › Microphone"
+ },
+ "저장 폴더": {
+  "ja": "保存フォルダ",
+  "en": "Save folder"
+ },
+ "쓸 수 없음: %@": {
+  "ja": "書き込めません: %@",
+  "en": "Can't write to: %@"
+ },
+ "소리 받기": {
+  "ja": "音の受信",
+  "en": "Sound capture"
+ },
+ "시험 음성이 녹음되지 않았습니다 — 「화면 및 시스템 오디오 기록」 권한을 확인하세요": {
+  "ja": "テスト音声が録音されませんでした —「画面収録とシステムオーディオ録音」の許可を確認してください",
+  "en": "The test voice wasn't recorded — check the Screen & System Audio Recording permission"
+ },
+ "녹음 시각": {
+  "ja": "録音時刻",
+  "en": "Recording timing"
+ },
+ "녹음 중 소리 켜기/끄기": {
+  "ja": "録音中の消音切り替え",
+  "en": "Muting while recording"
+ },
+ "전환해도 녹음이 이어집니다": {
+  "ja": "切り替えても録音が続きます",
+  "en": "Recording continues when switched"
+ },
+ "전환한 뒤 소리가 안 들어옴 — 녹음 중에는 전환하지 마세요": {
+  "ja": "切り替え後に音が入りません — 録音中は切り替えないでください",
+  "en": "No sound after switching — don't switch while recording"
+ },
+ "스피커 무음": {
+  "ja": "スピーカーの消音",
+  "en": "Speaker mute"
+ },
+ "방금 시험 음성이 스피커로 들렸다면 무음 기능이 이 Mac에서 안 되는 것입니다 (들리지 않았으면 정상)": {
+  "ja": "いまテスト音声がスピーカーから聞こえたなら、このMacでは消音が効いていません (聞こえなければ正常)",
+  "en": "If you just heard the test voice, muting doesn't work on this Mac (hearing nothing is normal)"
+ },
+ "받아쓰기 (%@)": {
+  "ja": "文字起こし (%@)",
+  "en": "Transcription (%@)"
+ },
+ "받아쓰기는 되지만 내용이 다름: 「%@」": {
+  "ja": "文字起こしはできますが、内容が違います:「%@」",
+  "en": "Transcription works but the text differs: “%@”"
+ },
+ "아무 글자도 나오지 않았습니다": {
+  "ja": "文字がまったく出ませんでした",
+  "en": "No text came out"
+ },
+ "문제 %lld개": {
+  "ja": "問題 %lld件",
+  "en": "%lld problem(s)"
+ },
+ "주의 %lld개": {
+  "ja": "注意 %lld件",
+  "en": "%lld warning(s)"
+ },
+ "진단 결과: %@": {
+  "ja": "診断結果: %@",
+  "en": "Diagnostics result: %@"
+ },
+ "허용 안 됨 — 시스템 설정 › 개인정보 보호 및 보안 › 화면 및 시스템 오디오 기록에서 이 앱(터미널이면 터미널)을 켠 뒤 앱을 완전히 끄고 다시 실행": {
+  "ja": "許可されていません — システム設定 › プライバシーとセキュリティ › 画面収録とシステムオーディオ録音でこのアプリをオンにし、完全に終了してから開き直してください",
+  "en": "Not allowed — turn this app on in System Settings › Privacy & Security › Screen & System Audio Recording, then quit it completely and reopen"
+ },
+ "만들 수 없음: %@": {
+  "ja": "作成できません: %@",
+  "en": "Can't create: %@"
+ },
+ "시작 실패: %@": {
+  "ja": "開始に失敗: %@",
+  "en": "Failed to start: %@"
+ },
+ "화면 기록 권한이 없어 창 목록을 읽지 못했습니다: %@": {
+  "ja": "画面収録の許可がないため、ウインドウの一覧を取得できません: %@",
+  "en": "Can't list windows without screen recording permission: %@"
+ },
+ "받아쓰기 실패: %@": {
+  "ja": "文字起こしに失敗: %@",
+  "en": "Transcription failed: %@"
+ },
+ "마이크 권한이 없어 내 목소리는 녹음하지 않습니다 — 시스템 설정 › 개인정보 보호 및 보안 › 마이크에서 이 앱을 켜 주세요": {
+  "ja": "マイクの許可がないため、自分の声は録音しません — システム設定 › プライバシーとセキュリティ › マイクでこのアプリをオンにしてください",
+  "en": "No microphone permission, so your voice isn't recorded — turn this app on in System Settings › Privacy & Security › Microphone"
+ },
+ "마이크 녹음 실패: %@": {
+  "ja": "マイクの録音に失敗: %@",
+  "en": "Microphone recording failed: %@"
+ },
+ "화면 대상: 「%@」 창": {
+  "ja": "記録対象:「%@」のウインドウ",
+  "en": "Now capturing: window “%@”"
+ },
+ "창 전환 실패: %@": {
+  "ja": "ウインドウの切り替えに失敗: %@",
+  "en": "Couldn't switch windows: %@"
+ },
+ "오디오 파일을 만들 수 없습니다: %@": {
+  "ja": "音声ファイルを作成できません: %@",
+  "en": "Can't create the audio file: %@"
+ },
+ "오디오 기록 실패: %@": {
+  "ja": "音声の書き込みに失敗: %@",
+  "en": "Writing audio failed: %@"
+ },
+ "캡처가 중단됨: %@": {
+  "ja": "画面の取り込みが中断されました: %@",
+  "en": "Capture was interrupted: %@"
+ },
+ "마이크: 다시 켬": {
+  "ja": "マイク: 再開",
+  "en": "Microphone: resumed"
+ },
+ "마이크 다시 켜기 실패: %@": {
+  "ja": "マイクの再開に失敗: %@",
+  "en": "Couldn't resume the microphone: %@"
+ },
+ "소리 전환 실패: %@": {
+  "ja": "音の切り替えに失敗: %@",
+  "en": "Couldn't switch sound: %@"
+ },
+ "소리 다시 받기 실패: %@": {
+  "ja": "音の再受信に失敗: %@",
+  "en": "Couldn't resume sound capture: %@"
+ },
+ "소리가 한 번도 들어오지 않았습니다.": {
+  "ja": "音が一度も入りませんでした。",
+  "en": "No sound came in at all."
+ },
+ "남은 공간 %.1fGB — 1시간 녹화에 약 25MB 필요": {
+  "ja": "空き容量 %.1fGB — 1時間の記録に約25MB必要",
+  "en": "%.1fGB free — one hour needs about 25MB"
+ },
+ "%@ (남은 공간 %.0fGB)": {
+  "ja": "%@ (空き %.0fGB)",
+  "en": "%@ (%.0fGB free)"
+ },
+ "시험 음성을 받았습니다 (최대 음량 %.2f)": {
+  "ja": "テスト音声を受信しました (最大音量 %.2f)",
+  "en": "Received the test voice (peak %.2f)"
+ },
+ "녹음 %.1f초 / 실제 %.1f초": {
+  "ja": "録音 %.1f秒 / 実際 %.1f秒",
+  "en": "Recorded %.1fs / actual %.1fs"
+ },
+ "녹음 %.1f초 / 실제 %.1f초 — 대본과 슬라이드 시각이 어긋날 수 있음": {
+  "ja": "録音 %.1f秒 / 実際 %.1f秒 — 文字起こしとスライドの時刻がずれる可能性",
+  "en": "Recorded %.1fs / actual %.1fs — transcript and slide times may drift"
+ },
+ "말이 적음 (1분에 %.0f자)": {
+  "ja": "発言が少ない (1分あたり %.0f字)",
+  "en": "Little speech (%.0f characters per minute)"
+ },
+ "나": {
+  "ja": "自分",
+  "en": "Me"
+ },
+ "상대": {
+  "ja": "相手",
+  "en": "Them"
+ },
+ "소리": {
+  "ja": "音",
+  "en": "Sound"
+ },
+ "끄덕임": {
+  "ja": "うなずき",
+  "en": "nod"
+ },
+ "도리질": {
+  "ja": "首振り",
+  "en": "head shake"
+ },
+ "갸우뚱": {
+  "ja": "首かしげ",
+  "en": "head tilt"
+ },
+ "웃음": {
+  "ja": "笑い",
+  "en": "laugh"
+ },
+ "박수": {
+  "ja": "拍手",
+  "en": "applause"
+ },
+ "환호": {
+  "ja": "歓声",
+  "en": "cheering"
+ },
+ "큰 움직임": {
+  "ja": "大きな動き",
+  "en": "big movement"
+ },
+ "옆 보기": {
+  "ja": "よそ見",
+  "en": "looking away"
+ },
+ "얼굴 안 보임": {
+  "ja": "顔が見えない",
+  "en": "face not visible"
+ },
+ "받아쓰기에 실패했습니다. 녹음 파일(audio.m4a)은 폴더 안 resources에 남아 있습니다.": {
+  "ja": "文字起こしに失敗しました。録音ファイル (audio.m4a) はフォルダ内の resources に残っています。",
+  "en": "Transcription failed. The recording (audio.m4a) is still in the resources folder."
+ },
+ "회의록 만드는 중…": {
+  "ja": "議事録を作成中…",
+  "en": "Making the minutes…"
+ },
+ " — 회의록 끝의 「확인할 곳」 참고": {
+  "ja": " — 議事録の最後の「確認するところ」を参照",
+  "en": " — see “Worth checking” at the end of the minutes"
+ },
+ "회의록 열기": {
+  "ja": "議事録を開く",
+  "en": "Open minutes"
+ },
+ "슬라이드·대사·반응을 시간 순서로 모은 PDF를 엽니다. 이 파일 하나만 보내도 다른 사람이 볼 수 있습니다.": {
+  "ja": "スライド・発言・リアクションを時間順にまとめたPDFを開きます。このファイルだけ送れば、ほかの人も見られます。",
+  "en": "Opens a PDF with slides, speech and reactions in time order. You can share just this one file."
+ },
+ "이 녹화의 폴더를 엽니다. 앞에 회의록 PDF가 있고, 음성·슬라이드·대본 원본은 그 안 resources 폴더에 있습니다.": {
+  "ja": "この記録のフォルダを開きます。議事録のPDFがあり、音声・スライド・文字起こしの元データは resources フォルダに入っています。",
+  "en": "Opens this record's folder. The PDF minutes are at the front; the original audio, slides and transcript are in the resources folder."
+ },
+ "대본도 슬라이드도 없습니다": {
+  "ja": "文字起こしもスライドもありません",
+  "en": "There is no transcript and no slides"
+ },
+ "%lld분": {
+  "ja": "%lld分",
+  "en": "%lld min"
+ },
+ "반응 %lld곳": {
+  "ja": "リアクション %lldか所",
+  "en": "%lld reactions"
+ },
+ "PDF를 만들 수 없습니다": {
+  "ja": "PDFを作成できません",
+  "en": "Can't create the PDF"
+ },
+ "받아쓰기는 기계가 한 것이라 틀린 곳이 있을 수 있습니다. 녹음과 원본 자료는 함께 있는 resources 폴더에 있습니다.": {
+  "ja": "自動の文字起こしなので、間違いがあるかもしれません。録音と元データは同じ場所の resources フォルダにあります。",
+  "en": "Transcribed automatically, so there may be mistakes. The recording and originals are in the resources folder next to this file."
+ },
+ "슬라이드 %lld": {
+  "ja": "スライド %lld",
+  "en": "Slide %lld"
+ },
+ " (다시)": {
+  "ja": " (再表示)",
+  "en": " (again)"
+ },
+ "확인할 곳": {
+  "ja": "確認するところ",
+  "en": "Worth checking"
+ },
+ "회의록 PDF를 만들지 못했습니다: %@": {
+  "ja": "議事録のPDFを作成できませんでした: %@",
+  "en": "Couldn't make the PDF minutes: %@"
+ },
+ "녹화 창을 무는 강아지": {
+  "ja": "録画中のウィンドウを噛む子犬",
+  "en": "Puppy biting the recorded window"
+ },
+ "이전": {
+  "ja": "前へ",
+  "en": "Back"
+ },
+ "점검하고 시작": {
+  "ja": "確認して始める",
+  "en": "Check and start"
+ },
+ "다음": {
+  "ja": "次へ",
+  "en": "Next"
+ },
+ "주로 어떤 말을 듣나요?": {
+  "ja": "おもに何語を聞きますか？",
+  "en": "What language will you hear?"
+ },
+ "이 언어로 받아써요. 녹화할 때마다 바꿀 수 있어요.": {
+  "ja": "この言語で文字起こしします。記録のたびに変えられます。",
+  "en": "We'll transcribe in this language. You can change it for each recording."
+ },
+ "회의록은 여기에 모여요": {
+  "ja": "議事録はここにたまります",
+  "en": "Your minutes live here"
+ },
+ "날짜와 이름으로 폴더가 하나씩 생겨요.": {
+  "ja": "日付と名前のフォルダが、記録ごとにできます。",
+  "en": "Each recording gets its own folder, named by date and title."
+ },
+ "바꾸기…": {
+  "ja": "変更…",
+  "en": "Change…"
+ },
+ "틀어 두기만 하세요": {
+  "ja": "流しておくだけ",
+  "en": "Just let it play"
+ },
+ "소리와, 바뀐 슬라이드만 남겨요.\n영상을 통째로 찍지 않아 아주 가벼워요.": {
+  "ja": "音と、切り替わったスライドだけを残します。\n動画を丸ごと撮らないので、とても軽いです。",
+  "en": "It keeps the sound and each new slide.\nNo full video, so files stay tiny."
+ },
+ "끝나면 회의록이 나와요": {
+  "ja": "終わると議事録ができます",
+  "en": "Minutes, ready when it ends"
+ },
+ "슬라이드, 그때 한 말, 사람들의 반응이\n시간 순서로 PDF 하나에 모여요.": {
+  "ja": "スライド、そのときの発言、みんなの反応が\n時間順にひとつのPDFにまとまります。",
+  "en": "Slides, what was said, and how people reacted,\nin time order in a single PDF."
+ },
+ "소리를 꺼도 녹음은 계속돼요": {
+  "ja": "消音でも録音は続きます",
+  "en": "Muted for you, still recording"
+ },
+ "「무음」으로 두면 나만 안 들려요.\n회의 앱을 골라 녹화하면 음악을 틀어도 섞이지 않아요.": {
+  "ja": "「消音」にすると、自分にだけ聞こえなくなります。\n会議アプリを選んで記録すれば、音楽をかけても混ざりません。",
+  "en": "Choose Muted and only you stop hearing it.\nPick your meeting app and your music won't mix in."
+ },
+ "이 Mac 밖으로 나가지 않아요": {
+  "ja": "このMacの外には出ません",
+  "en": "It never leaves this Mac"
+ },
+ "받아쓰기도 이 Mac 안에서 해요.\n녹음도 대본도 인터넷으로 보내지 않아요.": {
+  "ja": "文字起こしもこのMacの中で行います。\n録音も文字も、インターネットには送りません。",
+  "en": "Transcription happens right here too.\nNo audio or text is sent over the internet."
+ },
+ "두 가지만 허용해 주세요": {
+  "ja": "2つだけ許可してください",
+  "en": "Two quick permissions"
+ },
+ "Mac이 물어보면 「허용」을 눌러 주세요.": {
+  "ja": "Macに聞かれたら「許可」を押してください。",
+  "en": "When your Mac asks, choose Allow."
+ },
+ "화면과 소리": {
+  "ja": "画面と音",
+  "en": "Screen and sound"
+ },
+ "슬라이드와 소리를 남기려면 꼭 필요해요": {
+  "ja": "スライドと音を残すために必要です",
+  "en": "Needed to save slides and sound"
+ },
+ "마이크": {
+  "ja": "マイク",
+  "en": "Microphone"
+ },
+ "내 목소리도 남길 때만. 나중에 해도 돼요": {
+  "ja": "自分の声も残すときだけ。あとでも大丈夫です",
+  "en": "Only if you want your own voice too. Can wait"
+ },
+ "허용하기": {
+  "ja": "許可する",
+  "en": "Allow"
+ },
+ "설정에서 켰는데 그대로인가요?": {
+  "ja": "設定でオンにしたのに変わりませんか？",
+  "en": "Turned it on but nothing changed?"
+ },
+ "앱 다시 열기": {
+  "ja": "アプリを開き直す",
+  "en": "Reopen the app"
+ },
+ "준비 끝!": {
+  "ja": "準備完了！",
+  "en": "You're all set!"
+ },
+ "처음 한 번, 소리가 잘 들어오는지 10초쯤 점검해 볼게요.": {
+  "ja": "最初に一度、音がきちんと入るか10秒ほど確認します。",
+  "en": "Let's take about 10 seconds to check the sound comes through."
+ },
+ "점검 없이 바로 시작": {
+  "ja": "確認せずに始める",
+  "en": "Start without checking"
+ },
+ "화면 언어": {
+  "ja": "表示言語",
+  "en": "App language"
+ },
+ "앱 화면과 회의록에 쓰는 말이에요. 받아쓸 언어는 첫 화면에서 골라요.": {
+  "ja": "アプリと議事録に使う言語です。文字起こしの言語は最初の画面で選びます。",
+  "en": "Used in the app and minutes. Choose the spoken language on the main screen."
+ },
+ "이미 있는 기록은 옮기지 않아요.": {
+  "ja": "すでにある記録は移動しません。",
+  "en": "Existing records are not moved."
+ },
+ "처음 안내 다시 보기": {
+  "ja": "はじめの案内をもう一度見る",
+  "en": "Show Welcome Tour Again"
+ },
+ "일반": {
+  "ja": "一般",
+  "en": "General"
+ },
+ "자주 나오는 이름": {
+  "ja": "よく出る名前",
+  "en": "Names that come up often"
+ },
+ "사람·회사·제품 이름을 쉼표로 나눠 적어 두면 더 정확하게 받아써요. 슬라이드에 적힌 말은 자동으로 들어가요.": {
+  "ja": "人・会社・製品の名前をコンマで区切って入れておくと、より正確に文字起こしします。スライドの言葉は自動で使われます。",
+  "en": "Add people, companies and products, separated by commas, for better accuracy. Words on slides are used automatically."
+ },
+ "소리가 없으면 자동 정지": {
+  "ja": "音がないとき自動停止",
+  "en": "Stop when silent"
+ },
+ "%lld분 뒤": {
+  "ja": "%lld分後",
+  "en": "After %lld min"
+ },
+ "안 함": {
+  "ja": "しない",
+  "en": "Never"
+ },
+ "정지를 깜빡했을 때 녹화를 끝내 줘요.": {
+  "ja": "停止を忘れたときに記録を終わらせます。",
+  "en": "Ends the recording if you forget to stop."
+ },
+ "녹화·받아쓰기": {
+  "ja": "記録・文字起こし",
+  "en": "Recording"
+ },
+ "녹화가 잘 안 되나요?": {
+  "ja": "うまく記録できませんか？",
+  "en": "Recording not working?"
+ },
+ "권한, 소리, 받아쓰기를 차례로 확인해요.": {
+  "ja": "許可、音、文字起こしを順に確認します。",
+  "en": "Checks permissions, sound and transcription in turn."
+ },
+ "Mac 설정 열기": {
+  "ja": "Macの設定を開く",
+  "en": "Open System Settings"
+ },
+ "권한": {
+  "ja": "許可",
+  "en": "Permissions"
+ },
+ "문제 해결": {
+  "ja": "困ったとき",
+  "en": "Troubleshooting"
+ },
+ "설정 (⌘,)": {
+  "ja": "設定 (⌘,)",
+  "en": "Settings (⌘,)"
+ },
+ "이번 녹화만 다르게 — 대본만, 강의 자료, 회사 이름": {
+  "ja": "この記録だけの設定 — 文字起こしだけ、講義資料、会社名",
+  "en": "Just for this recording: transcript only, handout, company"
+ },
+ "이번 녹화만": {
+  "ja": "この記録だけ",
+  "en": "This recording only"
+ },
+ "점검…": {
+  "ja": "動作の確認…",
+  "en": "Run Check…"
+ },
+ "기록 폴더 열기": {
+  "ja": "記録フォルダを開く",
+  "en": "Open Records Folder"
+ },
+ "물러 가는 중이에요": {
+  "ja": "取りに行っています",
+  "en": "Off to fetch it"
+ },
+ "꼭 물고 있어요": {
+  "ja": "しっかりくわえています",
+  "en": "Holding on tight"
+ },
+ "다른 일을 하셔도 괜찮아요": {
+  "ja": "ほかのことをしていて大丈夫です",
+  "en": "Feel free to do something else"
+ },
+ "내려놓는 중이에요": {
+  "ja": "いま置いています",
+  "en": "Putting it down"
+ },
+ "앗, 놓쳤어요": {
+  "ja": "あっ、落としてしまいました",
+  "en": "Oops, dropped it"
+ },
+ "정리하고 있어요": {
+  "ja": "まとめています",
+  "en": "Tidying it up"
+ },
+ "그동안 새로 녹화해도 돼요": {
+  "ja": "その間に次の録画もできます",
+  "en": "You can start another recording meanwhile"
+ },
+ "물어 왔어요!": {
+  "ja": "くわえてきました！",
+  "en": "Fetched it!"
+ },
+ "회의록으로 정리해 뒀어요": {
+  "ja": "議事録にまとめておきました",
+  "en": "Your minutes are ready"
+ },
+ "오늘은 뭘 물어 올까요?": {
+  "ja": "今日は何を取ってきましょうか？",
+  "en": "What should I fetch today?"
+ },
+ "세미나, 제가 물어 올게요": {
+  "ja": "セミナー、取ってきます",
+  "en": "I'll fetch your seminar"
+ },
+ "분위기": {
+  "ja": "雰囲気",
+  "en": "Look"
+ },
+ "포근하게": {
+  "ja": "あたたかく",
+  "en": "Cozy"
+ },
+ "차분하게": {
+  "ja": "落ち着いて",
+  "en": "Calm"
+ },
+ "포근하게는 강아지가 함께하는 밝은 화면, 차분하게는 어두운 화면이에요. 녹화 중에도 바꿀 수 있어요.": {
+  "ja": "「あたたかく」は子犬がいる明るい画面、「落ち着いて」は暗い画面です。録画中でも変えられます。",
+  "en": "Cozy is a bright look with the puppy. Calm is the dark look. You can switch even while recording."
+ },
+ "어떤 분위기가 좋아요?": {
+  "ja": "どちらの雰囲気が好きですか？",
+  "en": "Which look do you like?"
+ },
+ "고르면 바로 바뀌어요. 나중에 설정에서도 바꿀 수 있어요.": {
+  "ja": "選ぶとすぐ変わります。あとで設定からも変えられます。",
+  "en": "It changes right away. You can switch later in Settings."
+ },
+ "강아지가 함께해요": {
+  "ja": "子犬がいっしょです",
+  "en": "With the puppy"
+ },
+ "어두운 화면이에요": {
+  "ja": "暗い画面です",
+  "en": "A dark look"
+ },
+ "정리는 따로 진행됩니다. 바로 다음 녹화를 시작해도 됩니다.": {
+  "ja": "仕上げは別に進みます。すぐに次の記録を始められます。",
+  "en": "Processing continues on its own. You can start the next recording right away."
+ }
+}
