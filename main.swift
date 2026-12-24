@@ -139,7 +139,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
 
         guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() }) ?? content.displays.first else { fail(L("디스플레이를 찾지 못했습니다.")) }
 
-        let filter: SCContentFilter
+        var filter: SCContentFilter?
         var apps: [SCRunningApplication] = []
         var soundKey = appKey?.lowercased()
         if let id = windowID {
@@ -149,7 +149,8 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             apps = [owner]
             fixedWindowID = id
             let b = owner.bundleIdentifier.lowercased()
-            soundKey = b.hasPrefix("us.zoom") ? "zoom" : b.hasPrefix("com.microsoft.teams") ? "teams"
+            let test = ProcessInfo.processInfo.environment["SEMREC_MEETING_PREFIX"]?.lowercased()
+            soundKey = b.hasPrefix("us.zoom") || test.map { b.hasPrefix($0) } ?? false ? "zoom" : b.hasPrefix("com.microsoft.teams") ? "teams"
                 : soundPrefixes("browser").contains(where: { b.hasPrefix($0) }) ? "browser" : ""
             // 같은 회사 보조 프로세스(소리를 내는 쪽)도 잡히게 앞 3마디만 (com.google.chrome.app.xxx → com.google.chrome)
             let base = b.split(separator: ".").prefix(3).joined(separator: ".")
@@ -157,12 +158,18 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         } else if let key = appKey?.lowercased() {
             // browser = 실행 중인 웹 브라우저 창 (유튜브·릴스·인스타·X 스레드 등)
             let keys = key == "browser" ? ["google chrome", "safari", "arc", "microsoft edge", "firefox", "brave", "whale", "opera", "vivaldi", "ego"] : [key]
+            let test = ProcessInfo.processInfo.environment["SEMREC_MEETING_PREFIX"]
             apps = content.applications.filter { a in
+                if let t = test { return a.bundleIdentifier.lowercased().hasPrefix(t.lowercased()) }
                 let n = a.applicationName.lowercased(), b = a.bundleIdentifier.lowercased()
                 return keys.contains { k in key == "browser" ? (n == k || n.hasPrefix(k)) : (n.contains(k) || b.contains(k)) }
             }
         }
+        // 시험 중 시험용 앱을 못 찾으면 절대 화면 전체·모든 소리로 넘어가지 않는다
+        if ProcessInfo.processInfo.environment["SEMREC_MEETING_PREFIX"] != nil, apps.isEmpty { fail("시험용 앱을 찾지 못해 멈춥니다") }
         targetApps = apps
+        if useTap, let k = soundKey, ["zoom", "teams", "browser"].contains(k), !apps.isEmpty { meetingApp = k; picker = MeetingPicker(app: k) }
+        if ProcessInfo.processInfo.environment["SEMREC_MEETING_PREFIX"] != nil { tapOverride = meetingPrefixes("zoom") }
         frameInterval = interval
         baseCapturesAudio = !useTap && apps.isEmpty
         var firstWindow: SCWindow?
@@ -172,8 +179,9 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
                 filter = SCContentFilter(desktopIndependentWindow: w)
                 print("[알림] " + L("화면: \(apps.map { $0.applicationName }.joined(separator: ", ")) 「\(w.title ?? "?")」 창만 (창을 옮기거나 전체 화면으로 바꿔도 따라감)"))
             } else {
-                filter = SCContentFilter(display: display, including: apps, exceptingWindows: [])
-                print("[알림] " + L("화면: \(apps.map { $0.applicationName }.joined(separator: ", ")) 창 (회의 창이 보이면 그 창만 찍음)"))
+                if !followsMeeting { filter = SCContentFilter(display: display, including: apps, exceptingWindows: []) }
+                if followsMeeting { print("[알림] " + L("회의 창을 기다리는 중 — 회의에 들어가면 자동으로 찍기 시작합니다")) }
+                else { print("[알림] " + L("화면: \(apps.map { $0.applicationName }.joined(separator: ", ")) 창 (회의 창이 보이면 그 창만 찍음)")) }
             }
         } else {
             filter = SCContentFilter(display: display, excludingWindows: [])
@@ -195,16 +203,18 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         writer.add(input)
         }
 
-        let s = SCStream(filter: filter, configuration: cfg, delegate: self)
-        try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: q)
-        if !useTap && apps.isEmpty { try s.addStreamOutput(self, type: .audio, sampleHandlerQueue: q) }
-        try await s.startCapture()
-        stream = s
+        if let filter {
+            let s = SCStream(filter: filter, configuration: cfg, delegate: self)
+            try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: q)
+            if !useTap && apps.isEmpty { try s.addStreamOutput(self, type: .audio, sampleHandlerQueue: q) }
+            try await s.startCapture()
+            stream = s
+        }
         if !apps.isEmpty { followWindows(startWith: firstWindow) }
         tellTarget(firstWindow?.windowID)
         if useTap {
             if !apps.isEmpty, !soundAll, let key = soundKey {
-                tapPrefixes = soundPrefixes(key) + apps.map { $0.bundleIdentifier } + extraSoundPrefixes
+                tapPrefixes = tapOverride ?? (soundPrefixes(key) + apps.map { $0.bundleIdentifier } + extraSoundPrefixes)
             }
             try startTap(audioURL)
             let who = tapPrefixes == nil ? "Mac의 모든 소리" : apps.map { $0.applicationName }.joined(separator: ", ") + " 소리만 (다른 앱 소리는 녹음 안 됨)"
@@ -282,6 +292,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             // 고른 창만. 잠깐 안 보이면(최소화·다른 데스크톱) nil → 그대로 기다림
             return content.windows.first { $0.windowID == fid && $0.isOnScreen }
         }
+        if followsMeeting { return pickMeeting(content, current: current) }
         let pids = Set(targetApps.map { $0.processID })
         return content.windows.filter { w in
             guard let a = w.owningApplication, pids.contains(a.processID) else { return false }
@@ -311,31 +322,140 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         return cfg
     }
 
-    /// 5초마다 대상 앱의 가장 그럴듯한 창(회의 창)을 다시 찾아 그 창만 찍는다.
-    /// 전체 화면 켜기/끄기·창 이동·다른 창에 가려짐에도 따라간다.
+    // MARK: 회의 창 따라가기 (판단은 MeetingWatch.swift)
+    var meetingApp: String?                 // zoom · teams · browser
+    var picker = MeetingPicker(app: "")
+    var tapOverride: [String]?              // 시험용
+    var lostAt: Date?                       // 찍던 창이 사라진 때 (nil = 찍는 중)
+    var hadWindow = false                   // 한 번이라도 창을 찍었나 (회의 시작 전에는 자동으로 끝내지 않는다)
+    var lastKind = WinKind.other            // 마지막으로 찍던 창이 회의 창이었나
+    var audioSeen = Date()                  // 회의 앱이 마지막으로 소리 장치를 쓰던 때
+    var moves: [[String: Any]] = []
+    /// Zoom·Teams 를 골랐을 때: 회의 창만 찍고 기본 화면은 찍지 않는다
+    var followsMeeting: Bool { fixedWindowID == nil && (meetingApp == "zoom" || meetingApp == "teams") }
+
+    func info(_ w: SCWindow) -> WinInfo {
+        WinInfo(id: w.windowID, title: w.title ?? "", layer: w.windowLayer, onScreen: w.isOnScreen, w: w.frame.width, h: w.frame.height)
+    }
+    func pickMeeting(_ content: SCShareableContent, current: CGWindowID?) -> SCWindow? {
+        guard let app = meetingApp else { return nil }
+        let pre = meetingPrefixes(app)
+        let mine = content.windows.filter { w in w.owningApplication.map { a in pre.contains { a.bundleIdentifier.lowercased().hasPrefix($0) } } ?? false }
+        // 브라우저는 다른 탭 소리와 구별할 수 없으니 이름이 확실한 창만
+        let on = app != "browser" && SystemTap.audioInUse(prefixes: pre)
+        guard let p = picker.pick(mine.map(info), current: current, audioOn: on) else { return nil }
+        return mine.first { $0.windowID == p.id }
+    }
+
+    /// 창 목록. macOS 화면 캡처가 답하지 않을 때가 있어 6초만 기다린다 (nil → 다음 번에 다시)
+    func shareable(onScreenOnly: Bool) async -> SCShareableContent? {
+        await withCheckedContinuation { (k: CheckedContinuation<SCShareableContent?, Never>) in
+            let once = Once()
+            SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: onScreenOnly) { c, _ in if once.first() { k.resume(returning: c) } }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 6) { if once.first() { k.resume(returning: nil) } }
+        }
+    }
+
+    /// 창을 찾아 (다시) 찍기 시작
+    func openStream(_ w: SCWindow) async throws {
+        let s = SCStream(filter: SCContentFilter(desktopIndependentWindow: w), configuration: config(for: w.frame.size), delegate: self)
+        try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: q)
+        // 8초 안에 시작되지 않으면 포기하고 다시 시도한다. 늦게라도 시작된 것은 멈춘다
+        let once = Once()
+        try await withCheckedThrowingContinuation { (k: CheckedContinuation<Void, Error>) in
+            s.startCapture { err in
+                if once.first() { if let err { k.resume(throwing: err) } else { k.resume() } }
+                else if err == nil { s.stopCapture { _ in } }
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 8) { if once.first() { k.resume(throwing: TapError(msg: "timeout")) } }
+        }
+        let late = q.sync { () -> Bool in if stopping { return true }; stream = s; lostAt = nil; return false }
+        if late { try? await s.stopCapture() }
+    }
+
+    /// 찍던 창이 사라짐 (q 위에서). 소리는 그대로 녹음하면서 새 회의 창을 기다린다
+    func loseWindow() {
+        guard lostAt == nil, !stopping else { return }
+        lostAt = Date(); audioSeen = Date()
+        stream = nil
+        if let p = pending { save(p.img, p.sig, p.t) }   // 바뀌는 중이던 마지막 화면은 남긴다
+        latest = nil; prevSig = nil
+        if fixedWindowID != nil { fixedWindowID = nil }  // 고른 창이 회의 창이었음 → 이제부터 회의 창을 따라간다
+        if machine { print("\nTARGET\t0") }
+        print("\n[알림] " + L("회의 창이 닫혔습니다 — 소리는 계속 녹음하면서 새 회의 창(소회의실 등)을 기다립니다"))
+    }
+
+    /// 몇 초마다 찍을 창을 다시 찾는다. 전체 화면 켜기/끄기·창 이동·소회의실 이동에도 따라간다.
     func followWindows(startWith first: SCWindow?) {
+        if let w = first { hadWindow = true; lastKind = picker.kind(info(w)) }
+        if first == nil && followsMeeting { lostAt = Date() }
         Task {
             var cur = first?.windowID
             var curSize = first?.frame.size ?? .zero
             while !self.stopping {
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
-                guard !self.stopping, let s = self.stream,
-                      let content = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true),
-                      let w = self.pickWindow(content, current: cur) else { continue }
+                let lost = self.q.sync { self.lostAt }
+                try? await Task.sleep(nanoseconds: lost != nil ? 1_000_000_000 : (self.followsMeeting ? 3_000_000_000 : 5_000_000_000))
+                let app = self.meetingApp
+                let found = await self.shareable(onScreenOnly: app == nil)
+                guard !self.stopping else { return }
+                if let since = self.q.sync(execute: { self.lostAt }), let app {
+                    // 기다리는 중: 새 회의 창이 있으면 이어서 찍고, 회의가 끝났으면 마친다
+                    if let content = found, let w = self.pickMeeting(content, current: nil) {
+                        do {
+                            try await self.openStream(w)
+                            cur = w.windowID; curSize = w.frame.size
+                            self.arrived(w, app)
+                        } catch { print("\n[주의] " + L("창 전환 실패: \(error.localizedDescription)")) }
+                        continue
+                    }
+                    guard self.hadWindow else { continue }
+                    let pre = meetingPrefixes(app)
+                    if app != "browser", SystemTap.audioInUse(prefixes: pre) { self.audioSeen = Date() }
+                    let now = Date()
+                    let silent = self.q.sync { now.timeIntervalSince(self.lastSoundWall) }
+                    if let why = endReason(app: app, appAlive: meetingAppAlive(pre), lost: now.timeIntervalSince(since), audioOff: now.timeIntervalSince(self.audioSeen), silent: silent) {
+                        self.q.async { self.note = why == "app" ? L("회의 앱이 꺼짐 → 자동 종료") : L("회의가 끝남 → 자동 종료"); self.finish() }
+                        return
+                    }
+                    continue
+                }
+                guard let content = found, let s = self.stream else { continue }
+                // 회의 창 이름은 들어간 뒤에 바뀌기도 한다 → 지금 창의 종류를 계속 새로 본다
+                if app != nil, let c = content.windows.first(where: { $0.windowID == cur }) {
+                    let k = self.picker.kind(self.info(c)); self.q.async { self.lastKind = k }
+                }
+                // 창은 없어졌는데 멈췄다는 신호가 오지 않은 경우
+                if app != nil, let c = cur, !content.windows.contains(where: { $0.windowID == c }), self.q.sync(execute: { self.lastKind }) != .other {
+                    self.q.async { if self.stream === s { self.loseWindow() } }
+                    try? await s.stopCapture()
+                    continue
+                }
+                guard let w = self.pickWindow(content, current: cur) else { continue }
                 let resized = abs(w.frame.width - curSize.width) > curSize.width * 0.05 || abs(w.frame.height - curSize.height) > curSize.height * 0.05
                 if w.windowID == cur && !resized { continue }
                 do {
                     try await s.updateConfiguration(self.config(for: w.frame.size))
                     try await s.updateContentFilter(SCContentFilter(desktopIndependentWindow: w))
-                    if w.windowID != cur { self.tellTarget(w.windowID) }
-                    if w.windowID != cur { print("\n[알림] " + L("화면 대상: 「\(w.title ?? "?")」 창")) }
+                    if w.windowID != cur { self.arrived(w, app) }
                     cur = w.windowID
                     curSize = w.frame.size
                     self.q.async { self.prevSig = nil; self.act = [Float](repeating: 0, count: self.act.count) }
                 } catch {
-                    print(("\n[주의] " + L("창 전환 실패: \(error.localizedDescription)")))
+                    if self.q.sync(execute: { self.lostAt }) == nil { print(("\n[주의] " + L("창 전환 실패: \(error.localizedDescription)"))) }
                 }
             }
+        }
+    }
+
+    /// 새 창을 찍기 시작했다고 알리고 기록한다
+    func arrived(_ w: SCWindow, _ app: String?) {
+        tellTarget(w.windowID)
+        print("\n[알림] " + L("화면 대상: 「\(w.title ?? "?")」 창"))
+        let k = picker.kind(info(w))
+        q.async {
+            if self.hadWindow { self.moves.append(["t": Int(Date().timeIntervalSince(self.startWall)), "window": w.title ?? ""]) }
+            self.hadWindow = true; self.lastKind = k
+            self.prevSig = nil; self.act = [Float](repeating: 0, count: self.act.count)
         }
     }
     var tickN = 0
@@ -350,7 +470,13 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
-        q.async { self.note = L("캡처가 중단됨: \(error.localizedDescription)"); self.finish() }
+        q.async {
+            guard !self.stopping, stream === self.stream || stream === self.audioStream else { return }   // 이미 갈아 끼운 예전 것
+            let byUser = (error as NSError).domain == SCStreamErrorDomain && (error as NSError).code == SCStreamError.Code.userStopped.rawValue
+            // 회의 창이 닫힌 것이면 끝내지 않고 기다린다. 메뉴 막대에서 직접 멈췄거나 회의 창이 아니면 그대로 끝
+            if !byUser, stream === self.stream, self.meetingApp != nil, self.lastKind != .other { self.loseWindow(); return }
+            self.note = L("캡처가 중단됨: \(error.localizedDescription)"); self.finish()
+        }
     }
 
     /// 내 마이크도 녹음 (mic.m4a). 실패해도 녹화는 계속한다.
@@ -712,7 +838,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             let dur = self.useTap ? Double(self.framesWritten) / 16000 : dur
             let meta: [String: Any] = [
                 "started": ISO8601DateFormatter().string(from: self.startWall),
-                "duration_sec": Int(dur), "slides": self.slideCount, "note": self.note,
+                "duration_sec": Int(dur), "slides": self.slideCount, "note": self.note, "window_moves": self.moves,
             ].merging(self.faces.map { f in ["faces": ["frames": f.frames, "rows": f.rows, "dropped_frames": f.dropped]] } ?? [:]) { a, _ in a }
             if let d = try? JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted, .sortedKeys]) {
                 try? d.write(to: self.dir.appendingPathComponent("meta.json"))
@@ -983,6 +1109,8 @@ case "soundtest":
     tm.setEventHandler { rec.tick() }
     tm.resume()
     dispatchMain()
+case "followtest":
+    runFollowTest()
 case "reactions":
     runReactions(dir: dirURL)
 case "croptest":

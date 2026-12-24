@@ -43,9 +43,12 @@ then transcribes them on your Mac to make notes. Recordings and transcripts are 
 
   1) Join the meeting, choose what to capture, the spoken language, and the sound (Listen/Muted), then "Start recording".
      · Teams, Zoom, Browser: finds the meeting window itself and records only that app's sound.
+     · Teams, Zoom: if you move to a breakout room, recording continues and follows the new window.
+       It stops by itself about 30 seconds after the meeting ends.
      · Pick a window: choose it from a list. Use this if Google Meet isn't found automatically.
      · Entire screen: records all sound from your Mac.
      · Tabs in the same browser can't be separated. Play music or videos in a different app.
+     · Language: if Japanese, English and Korean are mixed, choose "Auto". Processing takes about twice as long.
   2) Turn on what you need.
      · Record my mic too: labels the transcript "Me" and "Them". For interviews, set the sound to Listen.
      · Transcript only (button at the right of the input box): no slides. For lectures where you have the handout.

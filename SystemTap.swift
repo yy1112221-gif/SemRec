@@ -115,6 +115,19 @@ final class SystemTap {
         return out
     }
 
+    /// 이 앱이 지금 마이크나 스피커를 쓰고 있나 (회의 중이면 말이 없어도 켜져 있다)
+    static func audioInUse(prefixes: [String]) -> Bool {
+        // 시험용: 소리 장치를 건드리지 않고 파일의 1/0 으로 흉내 낸다
+        if let f = ProcessInfo.processInfo.environment["SEMREC_FAKE_AUDIO"] { return (try? String(contentsOfFile: f, encoding: .utf8))?.hasPrefix("1") ?? false }
+        return audioProcesses(prefixes: prefixes).contains { p in
+            [kAudioProcessPropertyIsRunningInput, kAudioProcessPropertyIsRunningOutput].contains { sel in
+                var a = AudioObjectPropertyAddress(mSelector: sel, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+                var v: UInt32 = 0, sz = UInt32(4)
+                return AudioObjectGetPropertyData(p.id, &a, 0, nil, &sz, &v) == noErr && v != 0
+            }
+        }
+    }
+
     func stop() {
         if let p = procID { AudioDeviceStop(aggID, p); AudioDeviceDestroyIOProcID(aggID, p); procID = nil }
         if aggID != kAudioObjectUnknown { AudioHardwareDestroyAggregateDevice(aggID); aggID = kAudioObjectUnknown }

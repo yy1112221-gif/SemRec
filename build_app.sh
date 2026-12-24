@@ -11,7 +11,7 @@ mkdir -p "$B" "$(dirname "$LOG")"
 ARCHS=(arm64 x86_64)
 # 주의: Mac 파일 이름은 대소문자를 구분하지 않으므로 중간 파일 이름을 engine / ui 로 나눈다
 echo "1/4·2/4 엔진·화면 빌드 (4개 동시에)"
-ENG=(main Lang SystemTap Notes Mic Reactions Sounds SlideCrop SlideDedupe Material FileJob Report)
+ENG=(main MeetingWatch Lang SystemTap Notes Multi Mic Reactions Sounds SlideCrop SlideDedupe Material FileJob Report)
 rm -f "$B"/engine-{arm64,x86_64} "$B"/ui-{arm64,x86_64}   # 예전 결과가 새것인 척하지 않게 (이 스크립트가 만든 중간 파일만)
 for a in $ARCHS; do
   mkdir -p "$B/strings/eng-$a" "$B/strings/app-$a"

@@ -10,6 +10,9 @@ Zoom・Teams・Google Meet などのオンラインセミナーや授業の音�
 2. 開くと警告が出ます（Apple の有料開発者プログラムを使わない個人制作のアプリのため）。「完了」を押します。
 3. 「システム設定」→「プライバシーとセキュリティ」の下のほうにある「このまま開く」を押します。
 
+- 言語が混ざる会話は「自動」を選ぶと、日本語・英語・韓国語を区間ごとに聞き分けます。
+- Zoom・Teams でブレイクアウトルームに移っても記録を続け、会議が終わると自動で止まります。
+
 アップデート: SemRec を終了し、新しい zip の SemRec で置き換えてください。記録と設定は残ります。
 
 ## 한국어
@@ -20,6 +23,9 @@ Zoom·Teams·Google Meet 등 온라인 세미나와 수업의 소리와 슬라�
 2. 열면 경고가 나옵니다 (Apple 유료 개발자 프로그램을 쓰지 않은 개인 제작 앱이기 때문). 「완료」를 누릅니다.
 3. 「시스템 설정」→「개인정보 보호 및 보안」 아래쪽의 「그래도 열기」를 누릅니다.
 
+- 말이 섞이면 「자동」을 고르세요. 일본어·영어·한국어를 구간마다 구분합니다.
+- Zoom·Teams에서 소회의실로 옮겨도 기록이 이어지고, 회의가 끝나면 자동으로 멈춥니다.
+
 업데이트: SemRec을 종료하고 새 zip의 SemRec으로 바꿔 넣으세요. 기록과 설정은 남습니다.
 
 ## English
@@ -29,6 +35,9 @@ Records the sound and slides of online seminars, classes and meetings, transcrib
 1. Download the zip above, open it, and move SemRec to the Applications folder.
 2. macOS will warn you the first time, because this is a personal app made without Apple's paid developer program. Press Done.
 3. Go to System Settings › Privacy & Security, scroll down, and press "Open Anyway".
+
+- Choose "Auto" when languages are mixed: it tells Japanese, English and Korean apart section by section.
+- Keeps recording when you move to a breakout room in Zoom or Teams, and stops by itself after the meeting ends.
 
 To update: quit SemRec and replace it with the one in the new zip. Your records and settings stay.
 

@@ -268,18 +268,29 @@ func makeNotes(dir: URL, lang: String, title: String?, company: String? = nil, w
     try st.write(to: dir.appendingPathComponent("slides_text.tsv"), atomically: true, encoding: .utf8)
 
     // 2) 받아쓰기
-    let want = Locale(identifier: lang)
+    // auto = 일본어·영어·한국어를 구간마다 알아서
+    let codes = lang == "auto" ? ["ja-JP", "en-US", "ko-KR"] : lang.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
     let supported = await SpeechTranscriber.supportedLocales
-    guard let locale = supported.first(where: { $0.identifier(.bcp47) == want.identifier(.bcp47) })
-        ?? supported.first(where: { $0.language.languageCode == want.language.languageCode }) else {
+    var locales: [Locale] = []
+    for c in codes { if let l = speechLocale(c, supported), !locales.contains(l) { locales.append(l) } }
+    if locales.isEmpty {
         fail(L("이 Mac의 음성인식이 '\(lang)'을 지원하지 않습니다. 지원: ") + supported.map { $0.identifier(.bcp47) }.sorted().joined(separator: " "))
     }
-    let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
-                                        attributeOptions: [.audioTimeRange, .transcriptionConfidence])
-    if let req = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-        phaseLine("lang"); print("음성인식 언어 데이터(\(locale.identifier(.bcp47))) 내려받는 중… (처음 한 번만)")
-        try await req.downloadAndInstall()
+    for l in locales {
+        do {
+            if let req = try await AssetInventory.assetInstallationRequest(supporting: [makeTranscriber(l)]) {
+                phaseLine("lang"); print("음성인식 언어 데이터(\(l.identifier(.bcp47))) 내려받는 중… (처음 한 번만)")
+                try await req.downloadAndInstall()
+            }
+        } catch {
+            // 여러 언어일 때는 받은 언어만으로 계속한다
+            if locales.count == 1 { throw error }
+            print("언어 데이터를 받지 못해 뺍니다: \(l.identifier(.bcp47)) (\(error.localizedDescription))")
+            locales.removeAll { $0 == l }
+            if locales.isEmpty { throw error }
+        }
     }
+    var usedLocales: [Locale] = []
     let file = try AVAudioFile(forReading: audioURL)
     let total = Double(file.length) / file.fileFormat.sampleRate
     // 강의 자료(material.txt)가 있으면 그 글자도 힌트에 넣는다
@@ -290,49 +301,20 @@ func makeNotes(dir: URL, lang: String, title: String?, company: String? = nil, w
     let hasMic = fm.fileExists(atPath: micURL.path)
 
     func transcribeFile(_ url: URL, label: String) async throws -> [Seg] {
-        let tr = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
-                                   attributeOptions: [.audioTimeRange, .transcriptionConfidence])
         let f = try AVAudioFile(forReading: url)
         let len = Double(f.length) / f.fileFormat.sampleRate
-        phaseLine("asr"); print("받아쓰기 시작 (\(label), \(locale.identifier(.bcp47)), 음성 \(hms(len)))")
-        let analyzer = SpeechAnalyzer(modules: [tr])
-        if !vocab.isEmpty {
-            let ctx = AnalysisContext()
-            ctx.contextualStrings[.general] = vocab
-            try? await analyzer.setContext(ctx)
-        }
-        let collector = Task { () -> [Seg] in
-            var segs: [Seg] = []
-            for try await r in tr.results {
-                var cur = "", curStart: Double?, curEnd: Double = 0, cs = 0.0, cn = 0.0
-                let fallback = r.range.start.seconds.isFinite ? r.range.start.seconds : 0
-                func flush() {
-                    let text = cur.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !text.isEmpty { segs.append(Seg(start: curStart ?? fallback, end: max(curEnd, curStart ?? fallback), text: text, conf: cn > 0 ? cs / cn : nil)) }
-                    cur = ""; curStart = nil; cs = 0; cn = 0
-                }
-                for run in r.text.runs {
-                    let piece = String(r.text[run.range].characters)
-                    if let tr = run.audioTimeRange, tr.start.seconds.isFinite {
-                        if curStart == nil { curStart = tr.start.seconds }
-                        if tr.end.seconds.isFinite { curEnd = tr.end.seconds }
-                    }
-                    if let c = run.transcriptionConfidence { let w = Double(max(1, piece.count)); cs += c * w; cn += w }
-                    cur += piece
-                    if let last = piece.trimmingCharacters(in: .whitespaces).last, "。？！?!".contains(last) { flush() }
-                }
-                flush()
-                print(String(format: "\r\u{1B}[K  %@ / %@", hms(r.range.end.seconds), hms(len)), terminator: "")
-            }
-            return segs
-        }
-        if let last = try await analyzer.analyzeSequence(from: f) {
-            try await analyzer.finalizeAndFinish(through: last)
+        phaseLine("asr"); print("받아쓰기 시작 (\(label), \(locales.map { $0.identifier(.bcp47) }.joined(separator: "+")), 음성 \(hms(len)))")
+        let show: (Double) -> Void = { print(String(format: "\r\u{1B}[K  %@ / %@", hms($0), hms(len)), terminator: "") }
+        let segs: [Seg]
+        if locales.count == 1 {
+            segs = try await recognize(url, locale: locales[0], vocab: vocab, progress: show).0
+            if usedLocales.isEmpty { usedLocales = locales }
         } else {
-            await analyzer.cancelAndFinishNow()
+            let r = try await recognizeMulti(url, locales: locales, vocab: vocab, progress: show)
+            segs = r.0
+            for l in r.1 where !usedLocales.contains(l) && !segs.isEmpty { usedLocales.append(l) }
         }
         print("")
-        let segs = try await collector.value
         let kept = dropSilent(segs, url: url)
         if kept.count < segs.count { print("소리가 없는 구간의 헛글자 \(segs.count - kept.count)개를 뺐습니다") }
         return kept
@@ -464,7 +446,15 @@ func makeNotes(dir: URL, lang: String, title: String?, company: String? = nil, w
     if chars < 30 { quality = "fail"; reasons.append(L("대본이 거의 없음 (\(chars)자) — 소리가 녹음되지 않았거나 행사 전 대기만 녹화된 듯")) }
     else if Double(chars) / minutes < 60 { quality = "warn"; reasons.append(String(format: LF("말이 적음 (1분에 %.0f자)"), Double(chars) / minutes)) }
     if gapFlags.count >= 3 { if quality == "ok" { quality = "warn" }; reasons.append(L("받아쓰기 빈 구간 \(gapFlags.count)곳")) }
-    let qj: [String: Any] = ["status": quality, "reasons": reasons, "chars": chars, "minutes": Int(minutes.rounded()),
+    // 고른 언어와 실제 말이 다르면 글자는 나와도 신뢰도가 뚝 떨어진다 (맞으면 0.9쯤, 다르면 0.6 아래)
+    let confChars = segs.reduce(0) { $0 + ($1.conf == nil ? 0 : $1.text.count) }
+    let meanConf = confChars > 0 ? segs.reduce(0.0) { $0 + ($1.conf ?? 0) * Double($1.text.count) } / Double(confChars) : 1
+    if chars >= 30, meanConf < 0.7 {
+        if quality == "ok" { quality = "warn" }
+        reasons.append(locales.count == 1 ? L("말하는 언어와 받아쓰기 언어가 다른 듯함 → 언어를 「자동」으로 바꿔 보세요") : L("알아듣기 어려운 소리가 많음"))
+    }
+    let qj: [String: Any] = ["confidence": (meanConf * 100).rounded() / 100, "languages": (usedLocales.isEmpty ? locales : usedLocales).map { $0.identifier(.bcp47) },
+                             "status": quality, "reasons": reasons, "chars": chars, "minutes": Int(minutes.rounded()),
                              "slides": keptCount, "informative_slides": slides.filter { $0.informative && $0.dupOf == nil }.count]
     if let d = try? JSONSerialization.data(withJSONObject: qj, options: [.prettyPrinted, .sortedKeys]) {
         try d.write(to: dir.appendingPathComponent("quality.json"))
@@ -484,7 +474,7 @@ func makeNotes(dir: URL, lang: String, title: String?, company: String? = nil, w
     }
     let ttl = title ?? recordRoot(dir).lastPathComponent
     let metaLine = ([company.map { L("회사: \($0)") }, startedJST.isEmpty ? nil : L("일시: \(startedJST)"), L("길이: \(hms(total))"),
-                     slides.isEmpty ? nil : L("슬라이드 \(keptCount)장(정보 있는 것 \(slides.filter { $0.informative && $0.dupOf == nil }.count)장\(slides.count > keptCount ? L(", 중복 \(slides.count - keptCount)장 정리") : ""))"), L("언어 \(locale.identifier(.bcp47))")]
+                     slides.isEmpty ? nil : L("슬라이드 \(keptCount)장(정보 있는 것 \(slides.filter { $0.informative && $0.dupOf == nil }.count)장\(slides.count > keptCount ? L(", 중복 \(slides.count - keptCount)장 정리") : ""))"), L("언어 \((usedLocales.isEmpty ? locales : usedLocales).map { $0.identifier(.bcp47) }.joined(separator: " + "))")]
         .compactMap { $0 }).joined(separator: " · ")
 
     var check = ""
