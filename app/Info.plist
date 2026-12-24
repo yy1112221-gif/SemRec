@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.semrec.app</string>
+<key>CFBundleName</key><string>SemRec</string>
+<key>CFBundleDisplayName</key><string>세미나 기록</string>
+<key>CFBundleExecutable</key><string>SemRec</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>면접·면담을 녹음할 때 내 목소리도 함께 받아쓰기 위해 필요합니다 (켰을 때만 사용).</string>
+<key>NSAudioCaptureUsageDescription</key><string>세미나·수업 소리를 녹음하고 받아쓰기 위해 필요합니다.</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string><key>CFBundleLocalizations</key><array><string>ko</string><string>ja</string><string>en</string></array>
+</dict></plist>
