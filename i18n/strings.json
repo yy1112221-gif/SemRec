@@ -1446,5 +1446,49 @@
  "정리는 따로 진행됩니다. 바로 다음 녹화를 시작해도 됩니다.": {
   "ja": "仕上げは別に進みます。すぐに次の記録を始められます。",
   "en": "Processing continues on its own. You can start the next recording right away."
+ },
+ "자동": {
+  "ja": "自動",
+  "en": "Auto"
+ },
+ "여러 언어": {
+  "ja": "複数の言語",
+  "en": "Mixed languages"
+ },
+ "자동 (여러 언어)": {
+  "ja": "自動 (複数の言語)",
+  "en": "Auto (mixed languages)"
+ },
+ "말하는 사람의 언어를 고르세요. 「자동」은 일본어·영어·한국어를 구간마다 알아서 구분합니다. 말이 섞이거나 무슨 언어일지 모를 때 고르세요. 정리 시간은 두 배쯤 걸립니다. 한 언어만 나오면 그 언어를 고르는 것이 빠릅니다.": {
+  "ja": "話し手の言語を選んでください。「自動」は日本語・英語・韓国語を区間ごとに聞き分けます。言語が混ざるときや、何語かわからないときに選んでください。仕上げの時間は約2倍になります。1つの言語だけなら、その言語を選ぶほうが速いです。",
+  "en": "Choose the language being spoken. Auto tells Japanese, English and Korean apart section by section. Use it when languages are mixed or you are not sure. Processing takes about twice as long. If only one language is spoken, choosing it is faster."
+ },
+ "말이 섞이면 「자동」이 구간마다 알아서 받아써요. 녹화할 때마다 바꿀 수 있어요.": {
+  "ja": "言語が混ざるときは「自動」が区間ごとに聞き分けます。記録のたびに変えられます。",
+  "en": "If languages are mixed, Auto tells them apart. You can change it for each recording."
+ },
+ "말하는 언어와 받아쓰기 언어가 다른 듯함 → 언어를 「자동」으로 바꿔 보세요": {
+  "ja": "話している言語と文字起こしの言語が違うようです → 言語を「自動」にしてみてください",
+  "en": "The spoken language does not seem to match the chosen one → try setting the language to Auto"
+ },
+ "알아듣기 어려운 소리가 많음": {
+  "ja": "聞き取りにくい音が多い",
+  "en": "Much of the audio was hard to make out"
+ },
+ "회의 창을 기다리는 중 — 회의에 들어가면 자동으로 찍기 시작합니다": {
+  "ja": "会議のウインドウを待っています — 会議に入ると自動で記録を始めます",
+  "en": "Waiting for the meeting window — capture starts by itself when you join"
+ },
+ "회의 창이 닫혔습니다 — 소리는 계속 녹음하면서 새 회의 창(소회의실 등)을 기다립니다": {
+  "ja": "会議のウインドウが閉じました — 録音を続けながら、次の会議ウインドウ (ブレイクアウトルームなど) を待っています",
+  "en": "The meeting window closed — still recording sound while waiting for the next one (such as a breakout room)"
+ },
+ "회의 앱이 꺼짐 → 자동 종료": {
+  "ja": "会議アプリが終了 → 自動停止",
+  "en": "Meeting app quit → stopped automatically"
+ },
+ "회의가 끝남 → 자동 종료": {
+  "ja": "会議が終了 → 自動停止",
+  "en": "Meeting ended → stopped automatically"
  }
 }
