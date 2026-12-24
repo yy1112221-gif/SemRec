@@ -363,7 +363,7 @@ final class Controller: ObservableObject {
         p.allowsMultipleSelection = true
         p.allowedContentTypes = [.audio, .movie]
         p.prompt = L("받아쓰기")
-        if p.runModal() == .OK { addFiles(p.urls, lang: UserDefaults.standard.string(forKey: "lang") ?? "ja-JP") }
+        if p.runModal() == .OK { addFiles(p.urls, lang: UserDefaults.standard.string(forKey: "lang") ?? "auto") }
     }
     func chooseFolder() {
         let p = NSOpenPanel()
@@ -383,7 +383,7 @@ final class Controller: ObservableObject {
         let t = line.trimmingCharacters(in: .whitespaces)
         if t.isEmpty { return }
         if t.hasPrefix("LEVEL\t") { meter.v = Double(t.dropFirst(6)) ?? 0; return }
-        if t.hasPrefix("TARGET\t") { if phase == .starting || phase == .recording { biteWindow = CGWindowID(t.dropFirst(7)) ?? 0; DogBite.shared.bite(biteWindow) }; return }
+        if t.hasPrefix("TARGET\t") { if phase == .starting || phase == .recording { biteWindow = CGWindowID(t.dropFirst(7)) ?? 0; if biteWindow == 0 { DogBite.shared.release() } else { DogBite.shared.bite(biteWindow) } }; return }
         if t.hasPrefix("STAT\t") {
             let p = t.split(separator: "\t")
             if p.count >= 6 {
@@ -546,7 +546,7 @@ struct ContentView: View {
     @EnvironmentObject var c: Controller
     @AppStorage("target") var target = "teams"
     @AppStorage("mute") var mute = true
-    @AppStorage("lang") var lang = "ja-JP"
+    @AppStorage("lang") var lang = "auto"
     @State var name = ""
     @AppStorage("company") var company = ""
     @AppStorage("words") var words = ""
@@ -573,7 +573,7 @@ struct ContentView: View {
         }
     }
     var langTitle: Text {
-        switch lang { case "ko-KR": return Text(L("한국어")); case "en-US": return Text(L("영어")); default: return Text(L("일본어")) }
+        switch lang { case "auto": return Text(L("자동")); case "ko-KR": return Text(L("한국어")); case "en-US": return Text(L("영어")); default: return Text(L("일본어")) }
     }
 
     var body: some View {
@@ -701,13 +701,14 @@ struct ContentView: View {
 
                 Menu {
                     Picker("", selection: $lang) {
+                        Text(L("자동 (여러 언어)")).tag("auto")
                         Text(L("일본어")).tag("ja-JP")
                         Text(L("한국어")).tag("ko-KR")
                         Text(L("영어")).tag("en-US")
                     }.pickerStyle(.inline).labelsHidden()
                 } label: { chip("character.bubble") { langTitle } }
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                .help(L("말하는 사람의 언어를 고르세요. 틀리게 고르면 받아쓰기가 엉망이 됩니다. 섞여 있으면 가장 많이 쓰는 언어로."))
+                .help(L("말하는 사람의 언어를 고르세요. 「자동」은 일본어·영어·한국어를 구간마다 알아서 구분합니다. 말이 섞이거나 무슨 언어일지 모를 때 고르세요. 정리 시간은 두 배쯤 걸립니다. 한 언어만 나오면 그 언어를 고르는 것이 빠릅니다."))
 
                 Menu {
                     Picker("", selection: Binding(get: { mute }, set: { v in mute = v; c.setMute(v) })) {

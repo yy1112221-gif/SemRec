@@ -9,7 +9,7 @@ struct OnboardingView: View {
     @ObservedObject var ui = LangStore.shared
     @AppStorage("welcomeDone") var welcomeDone = false
     @AppStorage("onbStep") var step = 0          // 권한 때문에 앱을 다시 열어도 하던 단계부터
-    @AppStorage("lang") var lang = "ja-JP"
+    @AppStorage("lang") var lang = "auto"
     @AppStorage("askedScreen") var askedScreen = false
     @State var forward = true
     @State var screenOK = CGPreflightScreenCaptureAccess()
@@ -98,8 +98,6 @@ struct OnboardingView: View {
                     ForEach([("ja", "日本語", "セミナー記録"), ("en", "English", "Seminar Recorder"), ("ko", "한국어", "세미나 기록")], id: \.0) { l in
                         choice(title: l.1, sub: l.2, on: ui.code == l.0) {
                             ui.set(l.0)
-                            // 받아쓸 언어의 처음 값. 이미 쓰던 사람이 안내를 다시 볼 때는 고른 값을 지킨다
-                            if UserDefaults.standard.object(forKey: "outDir") == nil { lang = ["ko": "ko-KR", "ja": "ja-JP", "en": "en-US"][l.0] ?? lang }
                             go(1)
                         }
                     }
@@ -113,8 +111,9 @@ struct OnboardingView: View {
                 }
             }
         case 2:
-            words(L("주로 어떤 말을 듣나요?"), L("이 언어로 받아써요. 녹화할 때마다 바꿀 수 있어요.")) { Bubbles() } below: {
+            words(L("주로 어떤 말을 듣나요?"), L("말이 섞이면 「자동」이 구간마다 알아서 받아써요. 녹화할 때마다 바꿀 수 있어요.")) { Bubbles() } below: {
                 HStack(spacing: 14) {
+                    choice(title: L("자동"), sub: L("여러 언어"), on: lang == "auto") { lang = "auto" }
                     choice(title: L("일본어"), sub: "日本語", on: lang == "ja-JP") { lang = "ja-JP" }
                     choice(title: L("영어"), sub: "English", on: lang == "en-US") { lang = "en-US" }
                     choice(title: L("한국어"), sub: "한국어", on: lang == "ko-KR") { lang = "ko-KR" }
