@@ -573,7 +573,7 @@ struct ContentView: View {
         }
     }
     var langTitle: Text {
-        switch lang { case "auto": return Text(L("자동")); case "ko-KR": return Text(L("한국어")); case "en-US": return Text(L("영어")); default: return Text(L("일본어")) }
+        switch lang { case "auto": return Text(L("자동")); case "auto+es": return Text(L("자동 + 스페인어")); case "es-ES": return Text(L("스페인어")); case "ko-KR": return Text(L("한국어")); case "en-US": return Text(L("영어")); default: return Text(L("일본어")) }
     }
 
     var body: some View {
@@ -702,13 +702,15 @@ struct ContentView: View {
                 Menu {
                     Picker("", selection: $lang) {
                         Text(L("자동 (여러 언어)")).tag("auto")
+                        Text(L("자동 + 스페인어")).tag("auto+es")
                         Text(L("일본어")).tag("ja-JP")
                         Text(L("한국어")).tag("ko-KR")
                         Text(L("영어")).tag("en-US")
+                        Text(L("스페인어")).tag("es-ES")
                     }.pickerStyle(.inline).labelsHidden()
                 } label: { chip("character.bubble") { langTitle } }
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                .help(L("말하는 사람의 언어를 고르세요. 「자동」은 일본어·영어·한국어를 구간마다 알아서 구분합니다. 말이 섞이거나 무슨 언어일지 모를 때 고르세요. 정리 시간은 두 배쯤 걸립니다. 한 언어만 나오면 그 언어를 고르는 것이 빠릅니다."))
+                .help(L("말하는 사람의 언어를 고르세요. 「자동」은 일본어·영어·한국어를 구간마다 알아서 구분합니다. 말이 섞이거나 무슨 언어일지 모를 때 고르세요. 정리 시간은 두 배쯤 걸립니다. 한 언어만 나오면 그 언어를 고르는 것이 빠릅니다. 스페인어가 섞이는 수업은 「자동 + 스페인어」를 고르세요."))
 
                 Menu {
                     Picker("", selection: Binding(get: { mute }, set: { v in mute = v; c.setMute(v) })) {
