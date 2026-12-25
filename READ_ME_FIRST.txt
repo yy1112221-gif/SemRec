@@ -49,6 +49,7 @@ then transcribes them on your Mac to make notes. Recordings and transcripts are 
      · Entire screen: records all sound from your Mac.
      · Tabs in the same browser can't be separated. Play music or videos in a different app.
      · Language: if Japanese, English and Korean are mixed, choose "Auto". Processing takes about twice as long.
+       For Spanish, choose "Spanish", or "Auto + Spanish" if it is mixed with the others.
   2) Turn on what you need.
      · Record my mic too: labels the transcript "Me" and "Them". For interviews, set the sound to Listen.
      · Transcript only (button at the right of the input box): no slides. For lectures where you have the handout.

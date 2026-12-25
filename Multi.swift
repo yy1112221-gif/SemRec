@@ -1,6 +1,7 @@
 import Foundation
 import AVFoundation
 import Speech
+import NaturalLanguage
 
 // 여러 언어가 섞인 말 받아쓰기 (--lang auto, 또는 --lang ja-JP,en-US 처럼 쉼표로)
 //  1) 같은 음성을 언어마다 따로 받아쓴다. 맞는 언어는 글자 신뢰도가 0.9쯤, 틀린 언어는 0.3~0.6이다.
@@ -12,6 +13,31 @@ struct Tok { var start: Double, end: Double, conf: Double, text: String }
 struct LangSpan { var lang: Int, start: Double, end: Double }
 
 private func isLatin(_ s: String) -> Bool { s.unicodeScalars.contains { $0.properties.isAlphabetic } && !s.unicodeScalars.contains { $0.properties.isAlphabetic && $0.value > 0x24F } }
+/// 원래 알파벳으로 적는 언어 (영어·스페인어)
+private func latinLang(_ code: String) -> Bool { !code.hasPrefix("ja") && !code.hasPrefix("ko") }
+/// 영어와 스페인어를 함께 쓸 때: 받아쓴 글이 정말 그 언어인 낱말만 점수를 살린다.
+/// 스페인어 인식기는 억양 있는 영어를 영어 낱말 그대로, 높은 신뢰도로 적는다 (2026-12-24 영어 강의에서 확인)
+private func checkLatin(_ toks: [[Tok]], _ codes: [String]) -> [[Tok]] {
+    let latin = codes.indices.filter { latinLang(codes[$0]) }
+    guard latin.count > 1 else { return toks }
+    let langs = latin.map { NLLanguage(String(codes[$0].prefix(2))) }
+    var out = toks
+    for (k, l) in latin.enumerated() {
+        let ts = toks[l]
+        for i in ts.indices {
+            // 앞뒤 4낱말, 1.5초 넘게 끊긴 곳은 넘지 않는다
+            var a = i, b = i
+            while a > 0, i - a < 4, ts[a].start - ts[a - 1].end < 1.5 { a -= 1 }
+            while b < ts.count - 1, b - i < 4, ts[b + 1].start - ts[b].end < 1.5 { b += 1 }
+            let nl = NLLanguageRecognizer()
+            nl.languageConstraints = langs
+            nl.processString(ts[a...b].map { $0.text.trimmingCharacters(in: .whitespaces) }.joined(separator: " "))
+            if let p = nl.languageHypotheses(withMaximum: langs.count)[langs[k]], p >= 0.5 { continue }
+            out[l][i].conf = min(ts[i].conf, 0.3)
+        }
+    }
+    return out
+}
 private func hasWord(_ s: String) -> Bool { s.unicodeScalars.contains { CharacterSet.alphanumerics.contains($0) } }
 
 /// 언어 코드에 맞는 음성인식 언어. 없으면 nil
@@ -71,14 +97,15 @@ func recognize(_ url: URL, locale: Locale, vocab: [String], progress: ((Double) 
 }
 
 /// 언어별 낱말 점수로 어느 구간이 어느 언어인지 정한다
-func languageSpans(_ toks: [[Tok]], codes: [String], total: Double) -> [LangSpan] {
+func languageSpans(_ raw: [[Tok]], codes: [String], total: Double) -> [LangSpan] {
+    let toks = checkLatin(raw, codes)
     let B = 0.1, floor = 0.35, penalty = 0.3
     let n = max(1, Int(total / B) + 1), K = toks.count
     var score = [[Float]](repeating: [Float](repeating: 0, count: n), count: K)
     for l in 0..<K {
         for t in toks[l] {
             // 일본어·한국어 받아쓰기가 알파벳으로 적은 것은 다른 언어를 흉내 낸 것일 때가 많다 (AI·IT 같은 말은 앞뒤 글자가 지켜 준다)
-            let c = (!codes[l].hasPrefix("en") && isLatin(t.text)) ? t.conf * 0.6 : t.conf
+            let c = (!latinLang(codes[l]) && isLatin(t.text)) ? t.conf * 0.6 : t.conf
             let v = Float((c - floor) / (1 - floor) * B)
             let a = max(0, min(n - 1, Int(t.start / B))), b = min(n, max(a + 1, Int((min(t.end, t.start + 1.5) / B).rounded(.up))))
             for i in a..<b { score[l][i] = max(score[l][i], v) }
@@ -108,13 +135,13 @@ func languageSpans(_ toks: [[Tok]], codes: [String], total: Double) -> [LangSpan
     for s in spans() where s.lang != main {
         let tk = toks[s.lang].filter { let m = ($0.start + $0.end) / 2; return m >= s.start && m < s.end }
         let sure = tk.filter { $0.conf >= 0.5 }
-        let isEn = codes[s.lang].hasPrefix("en")
-        let kinds = isEn
-            ? Set(sure.map { $0.text.lowercased().filter(\.isLetter) }.filter { !["", "oh", "hi", "hmm", "um", "uh", "yeah", "mm", "ah", "okay", "ok", "so"].contains($0) }).count
+        let latin = latinLang(codes[s.lang])
+        let kinds = latin
+            ? Set(sure.map { $0.text.lowercased().filter(\.isLetter) }.filter { !["", "oh", "hi", "hmm", "um", "uh", "yeah", "mm", "ah", "okay", "ok", "so", "sí", "si", "no", "eh", "ay", "vale", "bueno"].contains($0) }).count
             : Set(sure.flatMap { Array($0.text.unicodeScalars.filter { $0.properties.isAlphabetic && $0.value > 0x24F }) }).count
         let len = tk.reduce(0) { $0 + $1.text.count }
         let conf = len > 0 ? tk.reduce(0) { $0 + $1.conf * Double($1.text.count) } / Double(len) : 0
-        if kinds < (isEn ? 2 : 5) || conf < 0.6 {
+        if kinds < (latin ? 2 : 5) || conf < 0.6 {
             for i in Int((s.start / B).rounded())..<min(n, Int((s.end / B).rounded())) { path[i] = main }
         }
     }

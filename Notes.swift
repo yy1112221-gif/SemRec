@@ -268,8 +268,8 @@ func makeNotes(dir: URL, lang: String, title: String?, company: String? = nil, w
     try st.write(to: dir.appendingPathComponent("slides_text.tsv"), atomically: true, encoding: .utf8)
 
     // 2) 받아쓰기
-    // auto = 일본어·영어·한국어를 구간마다 알아서
-    let codes = lang == "auto" ? ["ja-JP", "en-US", "ko-KR"] : lang.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+    // auto = 일본어·영어·한국어를 구간마다 알아서, auto+es = 스페인어까지
+    let codes = lang.hasPrefix("auto") ? ["ja-JP", "en-US", "ko-KR"] + (lang == "auto+es" ? ["es-ES"] : []) : lang.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
     let supported = await SpeechTranscriber.supportedLocales
     var locales: [Locale] = []
     for c in codes { if let l = speechLocale(c, supported), !locales.contains(l) { locales.append(l) } }
