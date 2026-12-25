@@ -1490,5 +1490,17 @@
  "회의가 끝남 → 자동 종료": {
   "ja": "会議が終了 → 自動停止",
   "en": "Meeting ended → stopped automatically"
+ },
+ "스페인어": {
+  "ja": "スペイン語",
+  "en": "Spanish"
+ },
+ "자동 + 스페인어": {
+  "ja": "自動 + スペイン語",
+  "en": "Auto + Spanish"
+ },
+ "말하는 사람의 언어를 고르세요. 「자동」은 일본어·영어·한국어를 구간마다 알아서 구분합니다. 말이 섞이거나 무슨 언어일지 모를 때 고르세요. 정리 시간은 두 배쯤 걸립니다. 한 언어만 나오면 그 언어를 고르는 것이 빠릅니다. 스페인어가 섞이는 수업은 「자동 + 스페인어」를 고르세요.": {
+  "ja": "話し手の言語を選んでください。「自動」は日本語・英語・韓国語を区間ごとに聞き分けます。言語が混ざるときや、何語かわからないときに選んでください。仕上げの時間は約2倍になります。1つの言語だけなら、その言語を選ぶほうが速いです。スペイン語が混ざる授業では「自動 + スペイン語」を選んでください。",
+  "en": "Choose the language being spoken. Auto tells Japanese, English and Korean apart section by section. Use it when languages are mixed or you are not sure. Processing takes about twice as long. If only one language is spoken, choosing it is faster. For classes that mix in Spanish, choose Auto + Spanish."
  }
 }
