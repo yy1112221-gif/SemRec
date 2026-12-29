@@ -6,7 +6,9 @@ import Foundation
 
 final class MicRecorder {
     let url: URL
-    let t0: CMTime
+    var t0: CMTime               // 일시정지한 만큼 뒤로 밀린다 (q 위에서만 바꾼다)
+    var hold = false             // 녹화 전체가 일시정지 중
+    var from = CMTime.zero       // 이보다 먼저 들어온 소리는 버린다 (일시정지 중의 것)
     let q: DispatchQueue
     let onPeak: (Float) -> Void
     private let engine = AVAudioEngine()
@@ -63,8 +65,10 @@ final class MicRecorder {
 
     /// q 위에서
     private func handle(_ buf: AVAudioPCMBuffer, _ host: UInt64) {
-        guard !closed, let f = file, let c = conv else { return }
-        pad(to: (CMClockMakeHostTimeFromSystemUnits(host) - t0).seconds)
+        guard !closed, !hold, let f = file, let c = conv else { return }
+        let at = CMClockMakeHostTimeFromSystemUnits(host)
+        if at < from { return }
+        pad(to: (at - t0).seconds)
         if let ch = buf.floatChannelData {
             var peak: Float = 0
             for i in 0..<Int(buf.frameLength) { peak = max(peak, abs(ch[0][i])) }
@@ -83,7 +87,7 @@ final class MicRecorder {
         if out.frameLength > 0, (try? f.write(from: out)) != nil { frames += Int64(out.frameLength) }
     }
 
-    private func pad(to sec: Double) {
+    func pad(to sec: Double) {
         guard let f = file, sec.isFinite else { return }
         var gap = Int64(sec * 16000) - frames
         guard gap > 1600 else { return }

@@ -55,7 +55,9 @@ then transcribes them on your Mac to make notes. Recordings and transcripts are 
      · Transcript only (button at the right of the input box): no slides. For lectures where you have the handout.
      · Reactions: attaches nods and laughs to remarks. Use only with the other person's consent.
      Mic, slides and reactions can also be switched while recording (blue = on).
-  3) Press "Stop". Transcription continues under "Processing", so you can start the next recording right away.
+  3) During a break press "Pause", then "Resume". Nothing is recorded while paused, and the break is not counted.
+     When the seminar is over press "End". The minutes are then made automatically, and you can see each step.
+     You can start the next recording right away.
      When it finishes, press "Open minutes": a PDF with slides, speech and reactions in time order. You can share just that file.
      The recording and originals are in the resources folder beside it. "Copy for AI" gives you text for an AI chat.
      Keep the app open until then.

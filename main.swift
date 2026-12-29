@@ -106,6 +106,50 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     var stopping = false
     var note = ""
 
+    // 일시정지: 소리·화면·마이크를 모두 기록하지 않고, 쉰 시간은 기록에서 뺀다 (t0 를 그만큼 뒤로 민다)
+    var pausedAt: CMTime?                   // nil = 녹화 중
+    var pausedWall = Date()
+    var resumedAt = CMTime.zero             // 이보다 먼저 들어온 소리는 버린다
+    var micBack = false                     // 이어서 녹화할 때 마이크를 다시 켤지
+    var held: CGImage?                      // 쉬는 동안의 마지막 화면 (메모리에만. 이어서 녹화할 때 아직 떠 있는 화면이라 그때부터 쓴다)
+    var pauses: [[String: Any]] = []
+    let pauseMaxMin = Double(ProcessInfo.processInfo.environment["SEMREC_PAUSE_MAX"] ?? "") ?? 180
+    func hostNow() -> CMTime { CMClockGetTime(CMClockGetHostTimeClock()) }
+    /// 기록 속 시각(초). 쉰 시간은 세지 않는다
+    func recT() -> Double { t0.map { ((pausedAt ?? hostNow()) - $0).seconds } ?? 0 }
+
+    /// q 위에서 호출
+    func setPause(_ on: Bool) {
+        guard !stopping, on != (pausedAt != nil) else { printMode(); return }
+        guard useTap, t0 != nil else { print("[주의] " + L("지금은 일시정지할 수 없습니다")); printMode(); return }
+        if on {
+            if let p = pending { save(p.img, p.sig, p.t) }    // 바뀌는 중이던 화면은 남긴다
+            pausedAt = hostNow(); pausedWall = Date()
+            padSilence(to: recT())
+            if let m = mic { micBack = !m.paused; m.pad(to: recT()); m.hold = true; m.pause() } else { micBack = false }
+            latest = nil; held = nil; level = 0
+            print("\n일시정지 \(hms(recT()))")
+        } else {
+            if micBack, let m = mic {
+                do { try m.resume() } catch { print("[주의] " + L("마이크 다시 켜기 실패: \(error.localizedDescription)")) }
+            }
+            let now = hostNow(), at = recT()
+            // 1초는 무음으로 남긴다 (쉬기 전과 뒤의 말이 한 문장으로 붙지 않게)
+            t0 = t0! + CMTime(seconds: max(0, (now - pausedAt!).seconds - 1), preferredTimescale: 1_000_000_000)
+            pausedAt = nil; resumedAt = now
+            if let m = mic { m.t0 = t0!; m.from = now; m.hold = false }
+            pauses.append(["t": Int(at), "sec": Int(Date().timeIntervalSince(pausedWall).rounded())])
+            let d = Date()
+            lastSoundWall = d; lastSaveWall = d; audioSeen = d
+            if lostAt != nil { lostAt = d }                   // 쉬는 동안 닫힌 창: 이제부터 다시 기다린다
+            prevSig = nil; act = [Float](repeating: 0, count: act.count)
+            if let i = held { held = nil; seen(i, recT()) }
+            print("\n이어서 녹화 \(hms(recT()))")
+        }
+        reconfigure()
+        printMode()
+    }
+
     init(dir: URL, interval: Double, threshold: Double, silenceStopMin: Double, maxMin: Double, useTap: Bool, muteOutput: Bool) {
         self.useTap = useTap
         self.muteOutput = muteOutput
@@ -304,7 +348,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         let cfg = SCStreamConfiguration()
         // 대본만: 화면은 거의 안 받는다 (작게, 5초에 한 장 — 창 따라가기용)
         captureSize = size
-        let facesOn = faces != nil && !facesPaused
+        let facesOn = faces != nil && !facesPaused && pausedAt == nil
         let tiny = !wantSlides && !facesOn
         let w = tiny ? 320 : min(1920, Int(size.width * 2))
         cfg.width = max(320, w)
@@ -382,7 +426,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         latest = nil; prevSig = nil
         if fixedWindowID != nil { fixedWindowID = nil }  // 고른 창이 회의 창이었음 → 이제부터 회의 창을 따라간다
         if machine { print("\nTARGET\t0") }
-        print("\n[알림] " + L("회의 창이 닫혔습니다 — 소리는 계속 녹음하면서 새 회의 창(소회의실 등)을 기다립니다"))
+        if pausedAt == nil { print("\n[알림] " + L("회의 창이 닫혔습니다 — 소리는 계속 녹음하면서 새 회의 창(소회의실 등)을 기다립니다")) }
     }
 
     /// 몇 초마다 찍을 창을 다시 찾는다. 전체 화면 켜기/끄기·창 이동·소회의실 이동에도 따라간다.
@@ -409,6 +453,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
                         continue
                     }
                     guard self.hadWindow else { continue }
+                    if self.q.sync(execute: { self.pausedAt != nil }) { self.audioSeen = Date(); continue }   // 쉬는 시간에 회의를 나갔다 와도 끝내지 않는다
                     let pre = meetingPrefixes(app)
                     if app != "browser", SystemTap.audioInUse(prefixes: pre) { self.audioSeen = Date() }
                     let now = Date()
@@ -453,7 +498,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         print("\n[알림] " + L("화면 대상: 「\(w.title ?? "?")」 창"))
         let k = picker.kind(info(w))
         q.async {
-            if self.hadWindow { self.moves.append(["t": Int(Date().timeIntervalSince(self.startWall)), "window": w.title ?? ""]) }
+            if self.hadWindow { self.moves.append(["t": Int(self.recT()), "window": w.title ?? ""]) }
             self.hadWindow = true; self.lastKind = k
             self.prevSig = nil; self.act = [Float](repeating: 0, count: self.act.count)
         }
@@ -486,7 +531,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     func printMode() {
         let m = (mic != nil && !(mic?.paused ?? true)) ? 1 : 0
         let f = (faces != nil && !facesPaused) ? 1 : 0
-        print("MODE\tmic=\(m)\tfaces=\(f)\tslides=\(wantSlides ? 1 : 0)")
+        print("MODE\tmic=\(m)\tfaces=\(f)\tslides=\(wantSlides ? 1 : 0)\tpaused=\(pausedAt != nil ? 1 : 0)")
     }
 
     func reconfigure() {
@@ -499,6 +544,8 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         let p = line.lowercased().split(separator: " ").map(String.init)
         guard p.count == 2, !stopping else { return }
         let on = p[1] == "on"
+        if p[0] == "pause" { q.async { self.setPause(on) }; return }
+        if q.sync(execute: { pausedAt != nil }) { q.async { self.printMode() }; return }   // 쉬는 동안에는 다른 전환을 받지 않는다
         switch p[0] {
         case "mic":
             if on {
@@ -539,16 +586,21 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 
     func startMic() async {
-        guard let z = t0 else { return }
+        guard t0 != nil else { return }
         guard await MicRecorder.requestAccess() else {
             print(("[주의] " + L("마이크 권한이 없어 내 목소리는 녹음하지 않습니다 — 시스템 설정 › 개인정보 보호 및 보안 › 마이크에서 이 앱을 켜 주세요")))
             return
         }
+        guard let z = q.sync(execute: { t0 }) else { return }
         let m = MicRecorder(url: dir.appendingPathComponent("mic.m4a"), t0: z, queue: q) { [unowned self] peak in
             self.level = max(peak, self.level * 0.7)
             if peak > 0.01 { self.lastSoundWall = Date() }
         }
-        do { try m.start(); mic = m; print("마이크: 내 목소리도 녹음 (mic.m4a) — 받아쓰기에서 「나」로 표시") }
+        do {
+            try m.start()
+            q.sync { mic = m; m.t0 = t0 ?? z; if pausedAt != nil { micBack = true; m.hold = true; m.pause() } }   // 켜는 사이에 일시정지한 경우
+            print("마이크: 내 목소리도 녹음 (mic.m4a) — 받아쓰기에서 「나」로 표시")
+        }
         catch { print(("[주의] " + L("마이크 녹음 실패: \(error.localizedDescription)"))) }
     }
 
@@ -599,7 +651,8 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 
     func handleTap(_ buf: AVAudioPCMBuffer, _ host: UInt64) {
-        guard !stopping, let file = audioFile, let conv = converter else { return }
+        guard !stopping, pausedAt == nil, let file = audioFile, let conv = converter else { return }
+        if CMClockMakeHostTimeFromSystemUnits(host) < resumedAt { return }
         if t0 == nil { t0 = CMClockMakeHostTimeFromSystemUnits(host) }
         // 아무 앱도 소리를 내지 않으면 탭이 버퍼를 안 보낸다 → 빈 시간만큼 무음을 채워 시각을 맞춘다
         if let z = t0 { padSilence(to: (CMClockMakeHostTimeFromSystemUnits(host) - z).seconds) }
@@ -696,6 +749,10 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         guard let arr = CMSampleBufferGetSampleAttachmentsArray(sb, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]],
               let raw = arr.first?[.status] as? Int, SCFrameStatus(rawValue: raw) == .complete,
               let pb = sb.imageBuffer else { return }
+        if pausedAt != nil {                                   // 쉬는 동안: 저장하지 않고 마지막 화면만 기억
+            if wantSlides { let c = CIImage(cvPixelBuffer: pb); held = ci.createCGImage(c, from: c.extent) }
+            return
+        }
         if let f = faces, !facesPaused, let z = t0 {
             f.submit(pb, t: max(0, (sb.presentationTimeStamp - z).seconds))
             // 슬라이드 감지는 원래 간격으로만 (매 프레임 그림을 만들면 무거움)
@@ -705,10 +762,14 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         if !wantSlides { return }
         let cimg = CIImage(cvPixelBuffer: pb)
         guard let img = ci.createCGImage(cimg, from: cimg.extent) else { return }
+        seen(img, t0.map { max(0, (max(sb.presentationTimeStamp, resumedAt) - $0).seconds) } ?? 0)
+    }
+
+    /// 화면 한 장을 보고 슬라이드가 바뀌었는지 정한다
+    func seen(_ img: CGImage, _ t: Double) {
         let sig = signature(img)
         // 완전히 검은 화면(대상 창이 없음)은 건너뜀
         if (sig.max() ?? 0) < 12 { return }
-        let t = t0.map { max(0, (sb.presentationTimeStamp - $0).seconds) } ?? 0
         if let p = prevSig, p.count == sig.count {
             for i in act.indices {
                 let ch: Float = abs(Int(sig[i]) - Int(p[i])) > 12 ? 1 : 0
@@ -806,7 +867,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             }
         }
         if tickN % 2 == 0 {
-            let el = now.timeIntervalSince(startWall)
+            let el = useTap && t0 != nil ? recT() : now.timeIntervalSince(startWall)
             let bars = min(10, Int((Double(level) * 40).rounded(.up)))
             let meter = String(repeating: "█", count: bars) + String(repeating: "·", count: 10 - bars)
             let size = ((try? FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent("audio.m4a").path)[.size]) as? NSNumber)?.doubleValue ?? 0
@@ -817,7 +878,9 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             let fs = faces.map { String(format: "  얼굴 %d줄(%.0fms)", $0.rows, $0.lastCost * 1000) } ?? ""
             print(String(format: "\r\u{1B}[K● %@  소리 [%@]  슬라이드 %d장  음성 %.1fMB%@%@", hms(el), meter, slideCount, size / 1e6, fs, warn), terminator: "")
             }
-            if silenceStopMin > 0, now.timeIntervalSince(lastSoundWall) > silenceStopMin * 60 {
+            if pausedAt != nil {
+                if now.timeIntervalSince(pausedWall) > pauseMaxMin * 60 { note = L("일시정지 \(Int(pauseMaxMin / 60))시간 → 자동 종료"); finish() }
+            } else if silenceStopMin > 0, now.timeIntervalSince(lastSoundWall) > silenceStopMin * 60 {
                 note = L("무음 \(Int(silenceStopMin))분 → 자동 종료"); finish()
             } else if maxMin > 0, el > maxMin * 60 {
                 note = L("최대 시간 \(Int(maxMin))분 → 자동 종료"); finish()
@@ -838,11 +901,12 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             let dur = self.useTap ? Double(self.framesWritten) / 16000 : dur
             let meta: [String: Any] = [
                 "started": ISO8601DateFormatter().string(from: self.startWall),
-                "duration_sec": Int(dur), "slides": self.slideCount, "note": self.note, "window_moves": self.moves,
+                "duration_sec": Int(dur), "slides": self.slideCount, "note": self.note, "window_moves": self.moves, "pauses": self.pauses,
             ].merging(self.faces.map { f in ["faces": ["frames": f.frames, "rows": f.rows, "dropped_frames": f.dropped]] } ?? [:]) { a, _ in a }
             if let d = try? JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted, .sortedKeys]) {
                 try? d.write(to: self.dir.appendingPathComponent("meta.json"))
             }
+            if self.machine { print("\nENDED\t\(self.note)") }
             print("\n■ 녹화 끝. 길이 \(hms(dur)), 슬라이드 \(self.slideCount)장" + (self.note.isEmpty ? "" : " (\(self.note))"))
             exit(self.t0 == nil ? 2 : 0)
         }
@@ -854,8 +918,8 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             self.q.async {
                 if self.useTap {
                     self.tap = nil
-                    if let z = self.t0 {
-                        let end = (CMClockGetTime(CMClockGetHostTimeClock()) - z).seconds
+                    if self.t0 != nil {
+                        let end = self.recT()
                         self.padSilence(to: end)
                         self.mic?.finish(at: end)
                     }
@@ -1074,7 +1138,7 @@ case "rec":
             if isatty(0) != 0 {
                 Thread.detachNewThread { _ = readLine(); rec.q.async { rec.finish() } }
             } else if ProcessInfo.processInfo.environment["SEMREC_MACHINE"] != nil {
-                // 앱이 보내는 전환 명령: mic on|off, faces on|off, slides on|off
+                // 앱이 보내는 전환 명령: mic on|off, faces on|off, slides on|off, pause on|off
                 Thread.detachNewThread { while let l = readLine() { rec.control(l.trimmingCharacters(in: .whitespaces)) } }
             }
         } catch { fail(L("녹화를 시작하지 못했습니다: \(error.localizedDescription)")) }

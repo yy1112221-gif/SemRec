@@ -12,6 +12,7 @@ Zoom・Teams・Google Meet などのオンラインセミナーや授業の音�
 
 - 言語が混ざる会話は「自動」を選ぶと、日本語・英語・韓国語を区間ごとに聞き分けます。スペイン語は「スペイン語」、混ざるなら「自動 + スペイン語」を選びます。
 - Zoom・Teams でブレイクアウトルームに移っても記録を続け、会議が終わると自動で止まります。
+- 休憩のときは「一時停止」、終わったら「記録を終了」。議事録がどこまでできたかも表示します。
 
 アップデート: SemRec を終了し、新しい zip の SemRec で置き換えてください。記録と設定は残ります。
 
@@ -25,6 +26,7 @@ Zoom·Teams·Google Meet 등 온라인 세미나와 수업의 소리와 슬라�
 
 - 말이 섞이면 「자동」을 고르세요. 일본어·영어·한국어를 구간마다 구분합니다. 스페인어는 「스페인어」, 섞이면 「자동 + 스페인어」를 고르세요.
 - Zoom·Teams에서 소회의실로 옮겨도 기록이 이어지고, 회의가 끝나면 자동으로 멈춥니다.
+- 쉬는 시간에는 「일시정지」, 끝나면 「녹화 종료」. 회의록이 어디까지 됐는지도 보여 줍니다.
 
 업데이트: SemRec을 종료하고 새 zip의 SemRec으로 바꿔 넣으세요. 기록과 설정은 남습니다.
 
@@ -38,6 +40,7 @@ Records the sound and slides of online seminars, classes and meetings, transcrib
 
 - Choose "Auto" when languages are mixed: it tells Japanese, English and Korean apart section by section. For Spanish, choose "Spanish", or "Auto + Spanish" if it is mixed.
 - Keeps recording when you move to a breakout room in Zoom or Teams, and stops by itself after the meeting ends.
+- Pause for breaks and End when it is over. You can see how far the minutes have got.
 
 To update: quit SemRec and replace it with the one in the new zip. Your records and settings stay.
 

@@ -178,13 +178,18 @@ func makeReport(dir: URL) throws -> URL {
     let raw = readRows(dir)
     let (screens, plain) = readScreens(dir)
     guard !raw.isEmpty || !screens.isEmpty else { throw problem(L("대본도 슬라이드도 없습니다")) }
-    let rows = paragraphs(raw, breaks: screens.map(\.t))
     let notes = ((try? String(contentsOf: dir.appendingPathComponent("notes.md"), encoding: .utf8)) ?? "").components(separatedBy: "\n")
     let title = notes.first.flatMap { $0.hasPrefix("# ") ? String($0.dropFirst(2)) : nil } ?? root.lastPathComponent
 
     // 머리 정보
     let meta = (try? Data(contentsOf: dir.appendingPathComponent("meta.json"))).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
     let ui = ProcessInfo.processInfo.environment["SEMREC_UI"] ?? "ko"
+    // 일시정지한 곳 (쉰 시간은 녹음에 없다)
+    let pauses = (meta["pauses"] as? [[String: Any]] ?? []).compactMap { p -> (t: Double, sec: Int)? in
+        guard let t = (p["t"] as? NSNumber)?.doubleValue, let s = (p["sec"] as? NSNumber)?.intValue else { return nil }
+        return (t, s)
+    }
+    let rows = paragraphs(raw, breaks: screens.map(\.t) + pauses.map(\.t))
     var info: [String] = []
     if let s = meta["started"] as? String, let d = ISO8601DateFormatter().date(from: s) {
         let f = DateFormatter(); f.locale = Locale(identifier: ["ja": "ja_JP", "en": "en_US"][ui] ?? "ko_KR")
@@ -280,13 +285,31 @@ func makeReport(dir: URL) throws -> URL {
         p.y += 5
     }
 
-    var si = 0, lastMark = -600.0
+    func drawPause(_ x: (t: Double, sec: Int)) {
+        let s = x.sec < 60 ? L("일시정지 · \(x.sec)초 쉼") : L("일시정지 · \(Int((Double(x.sec) / 60).rounded()))분 쉼")
+        p.need(26); p.y += 4
+        let l = p.lines(s, 9, Page.gray(0.45), width: p.width), w = CGFloat(CTLineGetTypographicBounds(l[0], nil, nil, nil)), x0 = (p.W - w) / 2
+        ctx.setFillColor(Page.gray(0.85))
+        ctx.fill(p.rect(p.M, p.y + 7, x0 - 10 - p.M, 0.7)); ctx.fill(p.rect(x0 + w + 10, p.y + 7, x0 - 10 - p.M, 0.7))
+        p.draw(l, x: x0, top: p.y, size: 9)
+        p.y += 20
+    }
+    var si = 0, pi = 0, lastMark = -600.0
+    /// t 까지의 슬라이드와 쉰 곳을 시간 순서로 그린다
+    func drawUntil(_ t: Double) {
+        while true {
+            let s = si < screens.count ? screens[si].t : .infinity, q = pi < pauses.count ? pauses[pi].t : .infinity
+            if q <= s, q <= t { drawPause(pauses[pi]); pi += 1 }
+            else if s < .infinity, s <= t { drawScreen(si); si += 1 }
+            else { return }
+        }
+    }
     for r in rows {
-        while si < screens.count, screens[si].t <= r.t + 1 { drawScreen(si); si += 1 }
+        drawUntil(r.t + 1)
         if screens.count < 3, r.t - lastMark >= 300 { mark(clock(r.t)); lastMark = r.t }   // 슬라이드가 거의 없으면 5분마다 책갈피
         drawRow(r)
     }
-    while si < screens.count { drawScreen(si); si += 1 }
+    drawUntil(.greatestFiniteMagnitude)
 
     // 확인할 곳 (notes.md 의 첫 「확인 필요」 부분)
     let heads: Set<String> = ["## 확인 필요", "## 要確認", "## To check"]
