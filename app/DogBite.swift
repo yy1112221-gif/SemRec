@@ -21,6 +21,7 @@ final class DogBite {
         var paws: CGFloat = 0, pawL: CGFloat = 0, pawR: CGFloat = 0
         var nose: CGFloat = 1, word: CGFloat = 0, wordAlpha: CGFloat = 0
         var smile = false     // 웃는 눈
+        var zAlpha: CGFloat = 0, zTime = 0.0   // 잠꼬대 z z z
         var front = false     // 주둥이가 창 앞으로 나왔는가
     }
     enum Act { case hidden, enter, idle, leave }
@@ -35,6 +36,7 @@ final class DogBite {
     private var frame = CGRect.null, lastMove = 0.0, lastOrder = 0.0, lastBoil = 0.0, boil = 0
     private var hang = false, scale: CGFloat = 0.3
     private var imgs: [String: [CGImage]] = [:], parts: [String: CALayer] = [:]
+    private var zs: [CALayer] = []
     let root = CALayer()
     private let stage = CALayer(), clip = CALayer(), back = CALayer(), fore = CALayer(), headG = CALayer(), muzzleG = CALayer()
     /// 그림체: retriever(벡터 리트리버, 기본) / pencil(손그림)
@@ -55,6 +57,11 @@ final class DogBite {
         next = nil
         if act == .enter || act == .idle { begin(.leave) }
     }
+
+    /// 일시정지: 창을 문 채로 잠든다. 끄면 깬다. 녹화 상태에 맞춰 켜고 끄기만 하면 된다 (물고 있지 않을 때 켜 두면, 문 다음에 잠든다)
+    var nap = false { didSet { if nap != oldValue { napAt = CACurrentMediaTime(); if !nap && act == .idle { resetIdle(napAt) } } } }
+    private var napAt = -100.0
+    private var napEdge: Double { max(napAt, actStart) }
 
     // MARK: 준비
 
@@ -87,6 +94,15 @@ final class DogBite {
         for n in ["head", "jaw", "earL", "earR", "eyes", "closed", "smile"] { if let l = parts[n] { headG.addSublayer(l) } }
         fore.addSublayer(muzzleG)
         for n in ["pawL", "pawR", "word"] { fore.addSublayer(parts[n]!) }
+        for _ in 0..<3 {   // z: 크림색 테두리를 두른 손글씨
+            let g = CALayer()
+            for (w, c) in [(15.0, CGColor(srgbRed: 1, green: 0.98, blue: 0.93, alpha: 1)), (6.0, CGColor(srgbRed: 0.42, green: 0.31, blue: 0.24, alpha: 1))] {
+                let m = CGMutablePath(), l = CAShapeLayer()
+                m.addLines(between: [CGPoint(x: -12, y: -13), CGPoint(x: 12, y: -14), CGPoint(x: -12, y: 13), CGPoint(x: 13, y: 12)])
+                l.path = m; l.lineWidth = w; l.strokeColor = c; l.fillColor = nil; l.lineCap = .round; l.lineJoin = .round; g.addSublayer(l)
+            }
+            g.opacity = 0; fore.addSublayer(g); zs.append(g)
+        }
         return true
     }
 
@@ -125,7 +141,7 @@ final class DogBite {
         let t = now - actStart
         if act == .enter && t > 2.7 { begin(.idle) }
         if act == .leave && t > 0.75 { finish(); return }
-        run(act != .idle || now - lastMove < 0.5 ? 60 : 12)
+        run(act != .idle || now - lastMove < 0.5 || now - napEdge < 2.4 ? 60 : 12)
         apply(pose(now), now)
     }
     private func finish() {
@@ -234,6 +250,7 @@ final class DogBite {
         return (u, e.v)
     }
     private func idle(_ now: Double) -> Pose {
+        if nap { return napping(now) }
         var p = Pose(); let t = now - actStart
         p.y = DogBite.biteY + CGFloat(sin(t * 2.1)) * 1.1; p.squash = 1 + CGFloat(sin(t * 2.1 + 0.6)) * 0.008   // 숨쉬기
         p.paws = 1; p.front = true
@@ -253,7 +270,33 @@ final class DogBite {
         if go("smile", now, len: 2.5...5, gap: 7...16) != nil { p.smile = true }   // 점눈 ↔ 웃는 눈. 깜빡임과 따로
         if let (u, _) = go("sniff", now, len: 0.5...0.8, gap: 5...12) { p.nose = 1 + CGFloat(sin(u * .pi * 6)) * 0.03 }
         if let (u, v) = go("paw", now, len: 0.5...0.7, gap: 6...14) { let a = CGFloat(abs(sin(u * .pi * 2))) * -5; if v > 0 { p.pawR = a } else { p.pawL = a } }
+        let w = now - napAt   // 막 깼을 때: 고개를 들고, 두 번 깜빡이고, 귀를 털고, 웃는다
+        if napAt > actStart, w < 2.2 {
+            let k = key(w, [(0, 1), (0.3, 0)])
+            p.y += (DogBite.napY - DogBite.biteY) * k; p.rot = DogBite.napTilt * k
+            p.eye = key(w, [(0, 0), (0.14, 0), (0.24, 0.8), (0.34, 0), (0.44, 0), (0.54, 1)])
+            p.earL = CGFloat(sin(w * 22)) * key(w, [(0.3, 0), (0.45, 0.3), (0.95, 0)]) + 0.28 * k; p.earR = p.earL
+            p.smile = w > 0.9
+        }
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { let e = p.eye, sm = p.smile; p = Pose(); p.smile = sm; p.y = DogBite.biteY; p.paws = 1; p.front = true; p.eye = e }
+        return p
+    }
+
+    static let napY: CGFloat = -31, napTilt: CGFloat = 0.13
+    /// 자는 중: 꾸벅, 꾸벅 하다가 고개를 떨구고 천천히 숨쉰다
+    private func napping(_ now: Double) -> Pose {
+        var p = Pose(); let t = now - napEdge
+        p.paws = 1; p.front = true
+        let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let k = still ? 1 : key(t, [(0.1, 0), (0.7, 0.55), (0.85, 0.1), (1.2, 0.1), (2.1, 1)])
+        p.eye = still ? 0 : key(t, [(0, 1), (0.6, 0.3), (0.75, 0.3), (0.85, 0.9), (1.2, 0.9), (1.7, 0)])
+        let b = still ? 0 : CGFloat(sin((t - 2.1) * 1.5)) * key(t, [(2.0, 0), (3.0, 1)])
+        p.y = DogBite.biteY + (DogBite.napY - DogBite.biteY) * k + b * 2.4
+        p.squash = 1 - 0.02 * k - b * 0.018
+        p.rot = DogBite.napTilt * k + b * 0.012
+        p.earL = 0.28 * k + b * 0.03; p.earR = p.earL
+        if !still, t > 3, let (u, v) = go("earL", now, len: 0.45...0.8, gap: 6...14) { let e = CGFloat(sin(u * .pi * 5) * (1 - u)) * 0.13; if v > 0 { p.earL += e } else { p.earR += e } }   // 자면서 귀만 쫑긋
+        p.zAlpha = still ? 1 : key(t, [(2.2, 0), (2.8, 1)]); p.zTime = still ? 2.2 : max(0, t - 2.2)
         return p
     }
 
@@ -278,13 +321,20 @@ final class DogBite {
             parts[n]!.isHidden = p.paws < 0.05
             parts[n]!.setAffineTransform(CGAffineTransform(translationX: 0, y: dy).scaledBy(x: 1, y: max(0.01, p.paws)))
         }
+        for (i, z) in zs.enumerated() {   // 차례로 떠오르며 커지고 옅어진다. 늘 바로 서서 위로
+            let c = p.zTime / 3.6 - Double(i) / 3, u = CGFloat(c - floor(c)), s: CGFloat = 0.5 + 0.6 * u
+            z.opacity = p.zAlpha < 0.01 || c < 0 ? 0 : Float(p.zAlpha * min(1, min(u * 6, (1 - u) * 3)))
+            let x = (hang ? 116 : 80) + 104 * u + sin(u * 7) * 4, y = hang ? 116 - 92 * u : -92 - 92 * u
+            z.position = hang ? CGPoint(x: -x, y: -y) : CGPoint(x: x, y: y)
+            z.setAffineTransform(CGAffineTransform(rotationAngle: (hang ? .pi : 0) + sin(u * 6) * 0.18).scaledBy(x: s, y: s))
+        }
         parts["word"]!.opacity = Float(p.wordAlpha); parts["word"]!.setAffineTransform(CGAffineTransform(rotationAngle: hang ? .pi : 0).scaledBy(x: max(0.01, p.word * 1.4), y: max(0.01, p.word * 1.4)))
     }
 
     /// 확인용: 정해진 순간의 그림
-    func still(_ a: Act, at t: Double, hang h: Bool, scale s: CGFloat, tweak: (inout Pose) -> Void = { _ in }) -> CGImage? {
+    func still(_ a: Act, at t: Double, hang h: Bool, scale s: CGFloat, nap n: Bool = false, napFrom f: Double = 0, tweak: (inout Pose) -> Void = { _ in }) -> CGImage? {
         guard load() else { return nil }
-        act = a; actStart = 1000; ev = [:]; hang = h; scale = s; layout()
+        nap = n; act = a; actStart = 1000; napAt = n || f > 0 ? 1000 + f : 0; ev = [:]; hang = h; scale = s; layout()
         var p = pose(1000 + t); tweak(&p); apply(p, 1000 + t)
         let w = Int(root.bounds.width * 2), h = Int(root.bounds.height * 2)
         guard let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }

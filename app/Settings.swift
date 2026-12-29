@@ -38,11 +38,11 @@ struct SettingsView: View {
                     TextField(L("자주 나오는 이름"), text: $words, prompt: Text(verbatim: "SemRec, 小澤, NEMIMI"), axis: .vertical).lineLimit(2...4)
                 } footer: { foot(L("사람·회사·제품 이름을 쉼표로 나눠 적어 두면 더 정확하게 받아써요. 슬라이드에 적힌 말은 자동으로 들어가요.")) }
                 Section {
-                    Picker(L("소리가 없으면 자동 정지"), selection: $silenceStop) {
+                    Picker(L("소리가 없으면 자동 종료"), selection: $silenceStop) {
                         ForEach([10, 20, 40, 60], id: \.self) { Text(L("\($0)분 뒤")).tag($0) }
                         Text(L("안 함")).tag(0)
                     }
-                } footer: { foot(L("정지를 깜빡했을 때 녹화를 끝내 줘요.")) }
+                } footer: { foot(L("종료를 깜빡했을 때 녹화를 끝내 줘요. 일시정지 중에는 끝내지 않아요.")) }
             }.formStyle(.grouped).tabItem { Label(L("녹화·받아쓰기"), systemImage: "waveform") }
 
             Form {

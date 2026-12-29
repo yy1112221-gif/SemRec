@@ -1,5 +1,5 @@
 // 세미나 기록 — semrec 컨트롤러 앱
-// 녹화 시작/정지, 녹화 중 소리 켜기/끄기, 끝나면 받아쓰기, 자가 진단.
+// 녹화 시작/일시정지/종료, 녹화 중 소리 켜기/끄기, 끝나면 받아쓰기, 자가 진단.
 // 실제 녹화는 앱 안에 든 semrec 프로그램이 한다. 이 앱은 파일을 지우거나 옮기지 않는다.
 
 import AppKit
@@ -48,6 +48,8 @@ final class Job: ObservableObject, Identifiable {
     @Published var quality = ""
     @Published var qualityNote = ""
     @Published var checkSummary = ""
+    @Published var step = 0  // 1 슬라이드 정리 · 2 받아쓰기 · 3 회의록
+    var ended = ""           // 저절로 끝난 까닭 (직접 끝냈으면 빈 글)
     var proc: Process?
     init(folder: URL, title: String, lang: String, company: String, words: String) {
         self.folder = folder; self.title = title; self.lang = lang; self.company = company; self.words = words
@@ -114,6 +116,15 @@ final class Controller: ObservableObject {
     @Published var liveFaces = false
     @Published var liveSlides = true
     @Published var livePending: Set<String> = []   // 바꾸는 중
+    /// 일시정지 (phase 는 .recording 그대로). 그동안 강아지는 창을 문 채 잔다
+    @Published var paused = false { didSet { DogBite.shared.nap = paused } }
+    @Published var pausedSince = Date()
+    private var endNote = ""
+
+    func setPause(_ on: Bool) {
+        guard phase == .recording, on != paused, !livePending.contains("pause") else { return }
+        setLive("pause", on)
+    }
     private var ctl: FileHandle?
     private(set) var biteWindow: CGWindowID = 0   // 지금 찍는 창 (강아지가 무는 창). 0 = 없음
 
@@ -212,13 +223,14 @@ final class Controller: ObservableObject {
         muted = mute
         elapsed = 0; level = 0; meter.v = 0; slides = 0; bytes = 0; message = ""; progress = 0
         phase = .starting
+        paused = false; endNote = ""
         liveMic = mic; liveFaces = reactions; liveSlides = !scriptOnly; livePending = []
         let inPipe = Pipe()
         ctl = inPipe.fileHandleForWriting
         proc = launch(args, input: inPipe, onLine: { [weak self] in self?.handle($0) }) { [weak self] code in
             guard let self else { return }
             try? self.ctl?.close(); self.ctl = nil
-            self.biteWindow = 0; DogBite.shared.release()
+            self.biteWindow = 0; self.paused = false; DogBite.shared.release()
             if code == 0 { self.enqueue() }
             else if self.phase != .failed {
                 self.fail(self.message.isEmpty ? L("녹화가 정상적으로 끝나지 않았습니다 (코드 \(code)). 진단을 돌려 보세요.") : self.message)
@@ -229,7 +241,7 @@ final class Controller: ObservableObject {
     func stop() {
         guard phase == .recording || phase == .starting, let p = proc else { return }
         phase = .stopping
-        biteWindow = 0; DogBite.shared.release()
+        paused = false; biteWindow = 0; DogBite.shared.release()
         p.interrupt()
     }
 
@@ -242,9 +254,11 @@ final class Controller: ObservableObject {
     /// 방금 끝난 녹화를 정리 목록에 넣고, 화면은 바로 다음 녹화를 할 수 있게 되돌린다
     private func enqueue() {
         guard let d = folder else { return }
-        jobs.insert(Job(folder: d, title: title, lang: lang, company: company, words: words), at: 0)
+        let j = Job(folder: d, title: title, lang: lang, company: company, words: words)
+        j.ended = endNote
+        jobs.insert(j, at: 0)
         phase = .idle
-        message = L("정리는 따로 진행됩니다. 바로 다음 녹화를 시작해도 됩니다.")
+        message = UI.warm ? "" : L("녹화는 끝났어요. 회의록을 만드는 동안 새로 녹화해도 됩니다.")
         // 끝난 것은 최근 6개만 남긴다 (목록에서만 빼고 파일은 그대로)
         let finished = jobs.filter { $0.state == .done || $0.state == .failed }
         if finished.count > 6 { let drop = Set(finished.dropFirst(6).map(\.id)); jobs.removeAll { drop.contains($0.id) } }
@@ -255,7 +269,7 @@ final class Controller: ObservableObject {
     private func runNextJob() {
         // Job의 상태만 바뀌면 이 화면은 모른다. 정리의 시작·끝마다 여기를 지나므로 제목과 상태 표시를 다시 그리게 한다
         defer {
-            if !jobsRunning, message == L("정리는 따로 진행됩니다. 바로 다음 녹화를 시작해도 됩니다.") { message = "" }
+            if !jobsRunning, message == L("녹화는 끝났어요. 회의록을 만드는 동안 새로 녹화해도 됩니다.") { message = "" }
             objectWillChange.send()
         }
         guard !jobs.contains(where: { $0.state == .running }), let j = jobs.last(where: { $0.state == .waiting }) else { return }
@@ -288,6 +302,12 @@ final class Controller: ObservableObject {
         }
         if t.hasPrefix("CHECK\t") { j.checkSummary = String(t.dropFirst(6)); return }
         if t.hasPrefix("PHASE\t") {
+            switch t.dropFirst(6) {
+            case "crop", "ocr": j.step = 1
+            case "lang", "asr": j.step = 2
+            case "pdf", "react": j.step = 3
+            default: break
+            }
             switch t.dropFirst(6) {
             case "crop": j.message = L("슬라이드 정리 중…")
             case "ocr": j.message = L("슬라이드 글자 읽는 중…")
@@ -404,12 +424,16 @@ final class Controller: ObservableObject {
                 case "mic": liveMic = on
                 case "faces": liveFaces = on
                 case "slides": liveSlides = on; scriptOnly = !on
+                case "paused" where on != paused:
+                    paused = on
+                    if on { pausedSince = Date(); meter.v = 0; message = "" }
                 default: break
                 }
             }
             livePending = []
             return
         }
+        if t.hasPrefix("ENDED\t") { endNote = String(t.dropFirst(6)); return }
         if t.hasPrefix("QUALITY\t") {
             let p = t.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             quality = p.count > 1 ? p[1] : ""
@@ -627,11 +651,12 @@ struct ContentView: View {
         let (t, sub, mood): (String, String, DogFace.Mood) = {
             switch c.phase {
             case .starting: return (L("물러 가는 중이에요"), "", .open)
+            case .recording where c.paused: return (L("잠깐 쉬고 있어요"), L("쉬는 동안은 녹음도 촬영도 하지 않아요"), .sleep)
             case .recording: return (L("꼭 물고 있어요"), L("다른 일을 하셔도 괜찮아요"), .smile)
             case .stopping: return (L("내려놓는 중이에요"), "", .smile)
             case .failed: return (L("앗, 놓쳤어요"), "", .peek)
             default:
-                if c.jobsRunning { return (L("정리하고 있어요"), L("그동안 새로 녹화해도 돼요"), .smile) }
+                if c.jobsRunning { return (L("회의록을 만들고 있어요"), L("녹화는 끝났어요. 새로 녹화해도 돼요"), .smile) }
                 return got ? (L("물어 왔어요!"), L("회의록으로 정리해 뒀어요"), .open) : (L("오늘은 뭘 물어 올까요?"), "", .peek)
             }
         }()
@@ -836,9 +861,9 @@ struct ContentView: View {
         let (t, col): (String, Color) = {
             switch c.phase {
             case .starting: return (L("시작 중"), UI.warn)
-            case .recording: return (L("녹화 중"), UI.bad)
-            case .stopping: return (L("정리 중"), UI.warn)
-            case .idle, .transcribing, .done: return (c.jobsRunning ? L("정리 중") : L("대기"), c.jobsRunning ? UI.accent : UI.faint)
+            case .recording: return c.paused ? (L("일시정지 중"), UI.warn) : (L("녹화 중"), UI.bad)
+            case .stopping: return (L("녹화 마무리 중"), UI.warn)
+            case .idle, .transcribing, .done: return (c.jobsRunning ? L("회의록 만드는 중") : L("대기"), c.jobsRunning ? UI.accent : UI.faint)
             case .failed: return (L("문제 발생"), UI.bad)
             }
         }()
@@ -869,7 +894,12 @@ struct ContentView: View {
     var recordingPanel: some View {
         VStack(alignment: .center, spacing: 12) {
             Text(hms(c.elapsed)).font(.system(size: 46, weight: UI.warm ? .bold : .light, design: .rounded)).monospacedDigit()
-                .foregroundStyle(UI.ink).padding(.top, 6)
+                .foregroundStyle(c.paused ? UI.faint : UI.ink).padding(.top, 6)
+            if c.paused {
+                TimelineView(.periodic(from: .now, by: 1)) { x in
+                    Text(L("일시정지한 지 \(hms(x.date.timeIntervalSince(c.pausedSince)))")).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(UI.warn)
+                }
+            }
             LevelBar(meter: c.meter).frame(height: 4).padding(.horizontal, 30)
             .help(L("소리 크기. 상대가 말할 때 움직이면 녹음되고 있는 것입니다."))
             (c.scriptOnly ? Text(L("대본만")) : Text(L("슬라이드 \(c.slides)장")))
@@ -880,7 +910,7 @@ struct ContentView: View {
                     liveChip("mic", L("내 마이크"), key: "mic", on: c.liveMic)
                     liveChip("rectangle.on.rectangle", L("슬라이드"), key: "slides", on: c.liveSlides)
                     liveChip("face.smiling", L("반응"), key: "faces", on: c.liveFaces)
-                }
+                }.disabled(c.paused).opacity(c.paused ? 0.45 : 1)
                 Picker("", selection: Binding(get: { c.muted }, set: { c.setMute($0) })) {
                     Label(L("들으면서"), systemImage: "speaker.wave.2").tag(false)
                     Label(L("무음"), systemImage: "speaker.slash").tag(true)
@@ -890,8 +920,8 @@ struct ContentView: View {
                     Text(L("반응 기록 켜짐: 상대가 동의한 경우에만 쓰세요.")).font(.system(size: 11)).foregroundStyle(UI.faint)
                 }
             }
-            if c.phase == .recording, c.elapsed > 20, c.level < 0.002 {
-                Text(L("소리가 안 들어오고 있어요. 상대가 말하는 중인데도 이러면 정지 후 진단을 돌려 보세요."))
+            if c.phase == .recording, !c.paused, c.elapsed > 20, c.level < 0.002 {
+                Text(L("소리가 안 들어오고 있어요. 상대가 말하는 중인데도 이러면 종료한 뒤 점검을 돌려 보세요."))
                     .font(.system(size: 11)).foregroundStyle(UI.warn).multilineTextAlignment(.center)
             }
             if !c.message.isEmpty {
@@ -906,13 +936,20 @@ struct ContentView: View {
 
     @ViewBuilder var mainButton: some View {
         if c.phase == .recording || c.phase == .starting {
-            Button(action: { c.stop() }) {
-                HStack(spacing: 8) { Image(systemName: "stop.fill"); Text(L("정지")) ; Text(L("정리는 뒤에서")).foregroundStyle(UI.warm ? Color.white.opacity(0.75) : .black.opacity(0.45)) }
-                    .font(UI.title(UI.warm ? 15 : 13, .semibold)).foregroundStyle(UI.warm ? Color.white : .black)
-                    .frame(maxWidth: .infinity).padding(.vertical, UI.warm ? 14 : 10)
-                    .background(UI.warm ? UI.cocoa : Color.white.opacity(0.92), in: Capsule())
-            }.buttonStyle(.plain)
-            .help(L("녹화를 끝냅니다. 받아쓰기·정리는 아래 「정리」 목록에서 따로 돌아가니, 바로 다음 녹화를 시작해도 됩니다."))
+            let wait = c.livePending.contains("pause")
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    // 왼쪽은 늘 일시정지·이어서, 오른쪽은 늘 종료 (자리가 바뀌면 잘못 누르기 쉽다)
+                    Button(action: { c.setPause(!c.paused) }) {
+                        bigLabel(c.paused ? "play.fill" : "pause.fill", c.paused ? L("이어서 녹화") : L("일시정지"), strong: c.paused)
+                    }.buttonStyle(.plain).disabled(c.phase == .starting || wait).opacity(c.phase == .starting || wait ? 0.5 : 1)
+                    .help(c.paused ? L("같은 기록에 이어서 녹화합니다.") : L("쉬는 시간에 잠깐 멈춥니다. 소리·슬라이드·마이크를 모두 기록하지 않고, 쉰 시간은 길이에 넣지 않습니다. 「이어서 녹화」를 누르면 같은 기록에 이어집니다. 3시간이 지나면 저절로 종료됩니다."))
+                    Button(action: { c.stop() }) { bigLabel("stop.fill", L("녹화 종료"), strong: !c.paused) }.buttonStyle(.plain)
+                    .help(L("세미나가 끝났을 때 누릅니다. 녹화를 끝내고 회의록을 만들기 시작합니다. 회의록을 만드는 동안 새로 녹화해도 됩니다."))
+                }
+                Text(c.paused ? L("쉬는 시간이 끝나면 「이어서 녹화」를 누르세요.") : L("쉬는 시간엔 일시정지, 세미나가 끝나면 종료. 종료하면 회의록을 만들어요."))
+                    .font(.system(size: 11)).foregroundStyle(UI.dim).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
         } else if !c.busy {
             let blocked = target == "window" && windowID.isEmpty
             Button(action: { c.start(name: name, target: target, mute: mute, lang: lang, company: company, words: words, mic: mic, reactions: reactions, scriptOnly: scriptOnly, material: material, windowID: windowID); material = "" }) {
@@ -923,8 +960,19 @@ struct ContentView: View {
             }.buttonStyle(.plain)
             .disabled(blocked)
             .keyboardShortcut(.defaultAction)
-            .help(blocked ? L("먼저 위 목록에서 찍을 창을 고르세요.") : L("녹화를 시작합니다. 끝나면 「정지」를 누르세요. 소리가 20분 넘게 안 나면 알아서 멈춥니다."))
+            .help(blocked ? L("먼저 위 목록에서 찍을 창을 고르세요.") : L("녹화를 시작합니다. 쉴 때는 「일시정지」, 끝나면 「종료」를 누르세요. 소리가 20분 넘게 안 나면 알아서 멈춥니다."))
         }
+    }
+
+    /// 녹화 중의 큰 버튼. strong = 지금 주로 누를 쪽
+    func bigLabel(_ icon: String, _ t: String, strong: Bool) -> some View {
+        HStack(spacing: 7) { Image(systemName: icon).font(.system(size: 12)); Text(t).lineLimit(1).minimumScaleFactor(0.8) }
+            .font(UI.title(UI.warm ? 15 : 13, .semibold))
+            .foregroundStyle(strong ? (UI.warm ? Color.white : .black) : UI.ink)
+            .frame(maxWidth: .infinity).padding(.vertical, UI.warm ? 14 : 10).padding(.horizontal, 8)
+            .background(strong ? (UI.warm ? UI.cocoa : Color.white.opacity(0.92)) : UI.warm ? UI.card : UI.chip, in: Capsule())
+            .overlay { if !strong { Capsule().strokeBorder(UI.line) } }
+            .contentShape(Capsule())
     }
 
     func chooseMaterial() {
@@ -953,6 +1001,24 @@ struct JobRow: View {
     @AppStorage(UI.key) var look = "warm"
     @ObservedObject var job: Job
     @EnvironmentObject var c: Controller
+
+    /// 「✓ 녹화 끝 › 슬라이드 › 받아쓰기 › 회의록」 — 무엇이 끝났고 지금 무엇을 하는지
+    var steps: some View {
+        let all: [(Int, String)] = job.src == nil ? [(0, L("녹화 끝")), (1, L("슬라이드")), (2, L("받아쓰기")), (3, L("회의록"))] : [(2, L("받아쓰기")), (3, L("회의록"))]
+        let now = job.state == .running ? max(1, job.step) : 0
+        return HStack(spacing: 5) {
+            ForEach(all, id: \.0) { n, t in
+                if n != all[0].0 { Image(systemName: "chevron.right").font(.system(size: 7, weight: .semibold)).foregroundStyle(UI.faint) }
+                let past = n == 0 || n < now
+                HStack(spacing: 3) {
+                    if past { Image(systemName: "checkmark").font(.system(size: 8, weight: .bold)) }
+                    Text(t)
+                }
+                .font(.system(size: 11, weight: n == now && n > 0 ? .semibold : .regular))
+                .foregroundStyle(past ? UI.accent : n == now ? UI.ink : UI.faint)
+            }
+        }
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
@@ -965,13 +1031,16 @@ struct JobRow: View {
                 }
             }
             if job.state == .running || job.state == .waiting {
+                steps
+                if !job.ended.isEmpty { Text(verbatim: job.ended).font(.caption).foregroundStyle(UI.faint) }
                 ProgressView(value: job.progress).controlSize(.small)
-                Text(job.message).font(.caption).foregroundStyle(UI.dim)
+                Text(verbatim: job.message + (job.step == 2 && job.progress > 0 ? " \(Int(job.progress * 100))%" : "")).font(.caption).monospacedDigit().foregroundStyle(UI.dim)
             }
             if job.state == .failed {
                 Text(job.message).font(.caption).foregroundStyle(UI.bad).fixedSize(horizontal: false, vertical: true)
             }
             if job.state == .done {
+                Text(L("회의록이 완성됐어요")).font(.caption).foregroundStyle(UI.dim)
                 if job.quality == "warn" || job.quality == "fail" {
                     Text((job.quality == "fail" ? L("기록 실패 가능성: ") : L("주의: ")) + job.qualityNote)
                         .font(.caption).foregroundStyle(job.quality == "fail" ? UI.bad : UI.warn)
@@ -1093,7 +1162,7 @@ struct SemRecApp: App {
             MenuContent().environmentObject(c)
         } label: {
             if c.phase == .recording {
-                Text("● \(hms(c.elapsed))")
+                Text(c.paused ? "❚❚ \(hms(c.elapsed))" : "● \(hms(c.elapsed))")
             } else if c.jobsRunning {
                 Image(systemName: "text.bubble")
             } else {
@@ -1110,11 +1179,12 @@ struct MenuContent: View {
 
     var body: some View {
         if c.phase == .recording {
-            Text(L("녹화 중 \(hms(c.elapsed)) · 슬라이드 \(c.slides)장"))
+            Text(c.paused ? L("일시정지 · \(hms(c.elapsed))까지 녹화") : L("녹화 중 \(hms(c.elapsed)) · 슬라이드 \(c.slides)장"))
+            Button(c.paused ? L("▶ 이어서 녹화") : L("❚❚ 일시정지 (쉬는 시간)")) { c.setPause(!c.paused) }
             Button(c.muted ? L("🔈 소리 켜기 (들으면서)") : L("🔇 소리 끄기 (수업 중)")) { c.setMute(!c.muted) }
-            Button(L("■ 정지 (정리는 뒤에서)")) { c.stop() }
+            Button(L("■ 녹화 종료 (회의록 만들기)")) { c.stop() }
         } else if c.jobsRunning {
-            Text(L("정리 중 (\(c.jobs.filter { $0.state == .running || $0.state == .waiting }.count)건)"))
+            Text(L("녹화 끝 · 회의록 만드는 중 (\(c.jobs.filter { $0.state == .running || $0.state == .waiting }.count)건)"))
         } else {
             Text(L("대기 중"))
         }
@@ -1124,6 +1194,6 @@ struct MenuContent: View {
             if v { DogBite.shared.bite(c.biteWindow) } else { DogBite.shared.release() }
         }))
         Button(L("창 열기")) { NSApp.activate(ignoringOtherApps: true); openWindow(id: "main") }
-        Button(L("종료")) { NSApp.terminate(nil) }
+        Button(L("앱 끄기")) { NSApp.terminate(nil) }
     }
 }
